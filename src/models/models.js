@@ -28,7 +28,7 @@ const StudentSchema = new mongoose.Schema({
     research_topic: { type: String, required: true },
     name_of_student: { type: String, required: true },
     completion_year: { type: String, required: true },
-    heading: { type: Number, required: true },
+    heading: { type: String, required: true },
     student_type: { type: String, required: true, enum: STUDENT_TYPES },
     image_url: { type: String }
   },

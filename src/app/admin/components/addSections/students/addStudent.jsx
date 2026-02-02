@@ -90,11 +90,11 @@ export const AddStudent = ({ isOpen, onClose, editingStudent, onStudentSaved }) 
       return;
     }
 
-    const numericHeading = Number(formData.heading);
-    if (Number.isNaN(numericHeading)) {
-      toast.error('Heading must be a number.');
-      return;
-    }
+    const stringHeading = String(formData.heading);
+if (typeof stringHeading !== 'string' || stringHeading.trim() === '') {
+  toast.error('Heading must be a valid string.');
+  return;
+}
 
     setIsSubmitting(true);
     let finalImageUrl = formData.image_url;
@@ -123,7 +123,7 @@ export const AddStudent = ({ isOpen, onClose, editingStudent, onStudentSaved }) 
 
       const payload = {
         ...formData,
-        heading: numericHeading,
+        heading: stringHeading,
         student_type: formData.student_type.toLowerCase(),
         image_url: finalImageUrl || undefined
       };
@@ -239,7 +239,7 @@ export const AddStudent = ({ isOpen, onClose, editingStudent, onStudentSaved }) 
               required
             />
             <input
-              type="number"
+              type="text"
               name="heading"
               placeholder="Heading"
               value={formData.heading}
