@@ -14,35 +14,30 @@ const PhdStudents = () => {
   useEffect(() => {
     const getData = async () => {
       try {
-        // Fetch from both APIs in parallel
-        const [externalRes, localRes] = await Promise.all([
-          fetch("https://www.nitjsr.ac.in/backend/api/thesissupervised/phd?id=CS103", { cache: "no-store" }),
-          fetch("/api/students?type=phd", { cache: "no-store" }),
-        ])
+        // Fetch from local API only
+        const localRes = await fetch("/api/students?type=phd", { cache: "no-store" });
 
-        if (!externalRes.ok || !localRes.ok) {
-          throw new Error("Failed to fetch data from one or more APIs")
+        if (!localRes.ok) {
+          throw new Error("Failed to fetch data from local API");
         }
 
-        const [externalData, localData] = await Promise.all([externalRes.json(), localRes.json()])
-
-        // Combine both datasets
-        const combinedData = [...externalData, ...localData]
+        // Parse local data
+        const localData = await localRes.json();
 
         // Sort by completion year (descending)
-        const sorted = combinedData.sort(
+        const sorted = localData.sort(
           (a, b) => Number(b.completion_year || 0) - Number(a.completion_year || 0)
-        )
+        );
 
-        setData(sorted)
+        setData(sorted);
       } catch (err) {
-        console.error("Error fetching PhD data:", err)
+        console.error("Error fetching PhD data:", err);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
+    };
 
-    getData()
+    getData();
   }, [])
 
   const theses =

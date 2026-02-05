@@ -15,10 +15,20 @@ import { ConferenceSection } from '@/app/admin/components/addSections/conferance
 // import { AchievementsSection } from './addSections/achievements/achievementSection';
 import { AwardSection } from '@/app/admin/components/addSections/awards/awardSection';
 import { FundedProjectSection } from '@/app/admin/components/addSections/fundedProjects/fundedProjectSection';
+import { useRouter } from 'next/navigation';
 // import { CollaborationSection } from '@/app/admin/components/addSections/collaborations/collaborationSection';
-
+import { signOut } from 'next-auth/react';
 const FormContent = () => {
   const { userData }= useUser();
+  const router=useRouter()
+  //logout function
+  const handleLogout = async () => {
+  await signOut({
+    redirect: false, // prevent auto redirect
+  });
+
+  router.push("/login"); // manual redirect
+};
   // console.log(userData);
   const userInfo = userData?.user;
   if (!userInfo) {
@@ -36,6 +46,14 @@ const FormContent = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-4 overflow-auto">
+      <div className="flex justify-end mb-4">
+      <button
+        onClick={handleLogout}
+        className="btn btn-error btn-sm"
+      >
+        Logout
+      </button>
+    </div>
       <div className="space-y-8">
         <section id="basic-details">
           <h2 className="text-2xl font-semibold mb-4">Personal Information</h2>
