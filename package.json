@@ -21,7 +21,7 @@
     "framer-motion": "^12.6.3",
     "lucide-react": "^0.475.0",
     "mongoose": "^8.13.1",
-    "next": "15.1.6",
+    "next": "15.1.11",
     "next-auth": "^4.24.11",
     "nextjs-toploader": "^3.9.17",
     "react": "^19.0.0",
