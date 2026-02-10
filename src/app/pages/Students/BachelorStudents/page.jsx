@@ -4,41 +4,24 @@ import { motion } from "framer-motion"
 import { ChevronRight, ChevronLeft } from "lucide-react"
 import Link from "next/link"
 import { trackStudentView } from "@/hooks/useAnalytics"
+import { useUser } from "@/app/Provider"
 
 const BachelorStudents = () => {
+  const { userData, isLoading } = useUser()
   const [data, setData] = useState([])
-  const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(0)
   const itemsPerPage = 6
 
   useEffect(() => {
-    const getData = async () => {
-      try {
-        // Fetch from local API only
-        const localRes = await fetch("/api/students?type=bachelor", { cache: "no-store" });
-
-        if (!localRes.ok) {
-          throw new Error("Failed to fetch data from local API");
-        }
-
-        // Parse local data
-        const localData = await localRes.json();
-
-        // Sort by completion year (descending)
-        const sorted = localData.sort(
-          (a, b) => Number(b.completion_year || 0) - Number(a.completion_year || 0)
-        );
-
-        setData(sorted);
-      } catch (err) {
-        console.error("Error fetching Bachelor data:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    getData();
-  }, [])
+    if (userData?.students) {
+      // Filter bachelor students from the context
+      const bachelorStudents = userData.students
+        .filter(student => student.degree_type?.toLowerCase() === "bachelor")
+        .sort((a, b) => Number(b.completion_year || 0) - Number(a.completion_year || 0))
+      
+      setData(bachelorStudents)
+    }
+  }, [userData])
 
   const theses =
     data?.length > 0 ? data : [{ research_topic: "No Thesis Supervised", name_of_student: "N/A", completion_year: 0 }]
@@ -80,7 +63,7 @@ const BachelorStudents = () => {
           <p className="text-sm sm:text-base text-gray-600">BTech project supervision and guidance</p>
         </motion.div>
 
-        {loading ? (
+        {isLoading ? (
           <div className="flex items-center justify-center py-20">
             <div className="w-12 h-12 border-4 border-[#0891B2] border-t-transparent rounded-full animate-spin"></div>
           </div>

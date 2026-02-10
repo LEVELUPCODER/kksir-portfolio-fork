@@ -30,9 +30,15 @@ const StudentSchema = new mongoose.Schema({
     completion_year: { type: String, required: true },
     heading: { type: String, required: true },
     student_type: { type: String, required: true, enum: STUDENT_TYPES },
+    current_status: { type: String },
+    co_supervisor: { type: String },
     image_url: { type: String }
   },
-  { timestamps: true });
+  { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
+
+StudentSchema.virtual('degree_type').get(function() {
+  return this.student_type;
+});
 
 export const Student = (mongoose.models && mongoose.models.Student) || mongoose.model('Student', StudentSchema);
 // Blog Post Model

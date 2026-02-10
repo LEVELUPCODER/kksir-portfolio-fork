@@ -6,6 +6,7 @@ const UserContext = createContext(null);
 export const useUser = () => useContext(UserContext);
 
 const Provider = ({ children }) => {
+  const [isLoading, setIsLoading] = useState(true);
   const [userData, setUserData] = useState({
     user: null,
     projects: [],
@@ -16,12 +17,14 @@ const Provider = ({ children }) => {
     teachingExperiences: [],
     awards: [],
     collaborations: [],
+    students: [],
     photos: [],
     videos: []
   });
 
   const getUserData = async () => {
     try {
+      setIsLoading(true);
       const res = await fetch('/api/getAllData');
 
       if (!res.ok) {
@@ -34,6 +37,8 @@ const Provider = ({ children }) => {
       setUserData(data);
     } catch (error) {
       console.error('Failed to fetch user data:', error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -42,12 +47,10 @@ const Provider = ({ children }) => {
   }, []);
 
   return (
-    <UserContext.Provider value={{ userData, setUserData }}>
+    <UserContext.Provider value={{ userData, setUserData, isLoading }}>
       {children}
     </UserContext.Provider>
   );
 };
-
-
 
 export default Provider;
