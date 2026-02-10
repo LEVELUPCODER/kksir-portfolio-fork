@@ -1,7 +1,6 @@
 import React from 'react';
-import { Metadata } from 'next';
 
-export const metadata= {
+export const metadata = {
   title: 'Blog Posts - Professor Portfolio',
   description: 'Read insights, research updates, and academic thoughts from the professor. Explore the latest blog posts covering various topics in computer science and research.',
   keywords: ['blog', 'research', 'computer science', 'academic writing', 'insights', 'professor'],
