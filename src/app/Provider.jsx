@@ -16,6 +16,7 @@ const Provider = ({ children }) => {
     teachingExperiences: [],
     awards: [],
     collaborations: [],
+    students: [],
     photos: [],
     videos: []
   });
