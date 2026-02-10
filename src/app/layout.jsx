@@ -1,17 +1,10 @@
 'use client';
-import { Merriweather, Lora } from "next/font/google";
 import "./globals.css";
 import Provider from "./Provider";
 import RouteTracker from "../components/analytics/RouteTracker";
 import AuthProvider from "../components/AuthProvider";
 import { useUser } from "./Provider";
 import { useEffect, useState, Suspense } from "react";
-
-const merriweather = Merriweather({
-  subsets: ["latin"],
-  weight: ["300", "400", "700", "900"],
-  variable: "--font-merriweather",
-});
 
 function LayoutContent({ children }) {
   const { userData } = useUser();
@@ -24,7 +17,7 @@ function LayoutContent({ children }) {
   }, [userData]);
 
   return (
-    <body className={`${merriweather.variable} font-serif antialiased`} style={{ fontFamily: fontFamily }}>
+    <body className="font-serif antialiased" style={{ fontFamily: fontFamily }}>
       <Suspense fallback={null}>
         <RouteTracker />
       </Suspense>
