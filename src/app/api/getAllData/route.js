@@ -29,7 +29,7 @@ export async function GET() {
     }
 
     // Get all data without userId filtering since there's only one user
-    const [ blogPosts = [], teachingExperiences = [], students = [], photos = [], videos = [] ] =
+    const [ blogPosts = [], teachingExperiences = [], studentsRaw = [], photos = [], videos = [] ] =
       await Promise.all([
         BlogPost.find({}).sort({ createdAt: -1 }).catch(() => []),
         TeachingExperience.find({}).sort({ startDate: -1 }).catch(() => []),
@@ -37,6 +37,12 @@ export async function GET() {
         Photo.find({}).sort({ date: -1, createdAt: -1 }).catch(() => []),
         Video.find({}).sort({ date: -1, createdAt: -1 }).catch(() => []),
       ]);
+
+    const students = studentsRaw.map(student => {
+      const studentObj = student.toObject();
+      studentObj.degree_type = studentObj.student_type;
+      return studentObj;
+    });
 
     const portfolioData = {
       user: profile,
