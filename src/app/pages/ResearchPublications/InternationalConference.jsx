@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from 'next/link';
 import { trackPaperView } from "@/hooks/useAnalytics";
 
 const normalizeRemoteArticle = (article) => {
@@ -18,6 +19,7 @@ const normalizeRemoteArticle = (article) => {
     link: article.link,
     info: article.info,
     publishedAtValue,
+    _id: null,
   };
 };
 
@@ -35,6 +37,7 @@ const normalizeBackendPaper = (paper) => {
     pdfUrl: paper.pdfUrl,
     description: paper.description,
     publishedAtValue,
+    _id: paper._id,
   };
 };
 
@@ -126,13 +129,22 @@ const InternationalConference = ({ propData: publications, backendData = [] }) =
               </div>
             )}
             <div className="mt-3 flex flex-wrap gap-3 text-sm">
+              {article._id && (
+                <Link
+                  href={`/pages/ResearchPublications/${article._id}`}
+                  className="text-[#0891B2] font-semibold hover:underline inline-flex items-center gap-1"
+                  onClick={() => trackPaperView(article._id, article.title)}
+                >
+                  Read Full Details →
+                </Link>
+              )}
               {article.link && (
                 <a
                   href={article.link}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-600 text-sm mt-2 inline-block hover:underline"
-                  onClick={() => trackPaperView(article.title, article.title)}
+                  onClick={() => trackPaperView(article._id || article.title, article.title)}
                 >
                   View Article 🔗
                 </a>
@@ -143,7 +155,7 @@ const InternationalConference = ({ propData: publications, backendData = [] }) =
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-600 text-sm mt-2 inline-block hover:underline"
-                  onClick={() => trackPaperView(article.title, article.title)}
+                  onClick={() => trackPaperView(article._id || article.title, article.title)}
                 >
                   Download PDF
                 </a>
