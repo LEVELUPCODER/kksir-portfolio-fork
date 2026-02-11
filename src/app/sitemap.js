@@ -5,14 +5,14 @@ export default async function sitemap() {
   let researchPapers = [];
   try {
     const response = await fetch(`${baseUrl}/api/research-papers`, {
-      cache: 'no-store',
-      next: { revalidate: 0 }
+      cache: 'force-cache'
     });
     if (response.ok) {
       researchPapers = await response.json();
     }
   } catch (error) {
     console.error('Error fetching research papers for sitemap:', error);
+    // Continue with empty array if fetch fails
   }
 
   // Static pages
