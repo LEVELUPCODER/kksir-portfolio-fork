@@ -1,6 +1,6 @@
-"use client"
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
+'use client'
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
 // Redirect to unified Students page with Masters tab
 const MastersStudents = () => {

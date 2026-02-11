@@ -1,7 +1,22 @@
-export default function sitemap() {
+export default async function sitemap() {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
 
-  return [
+  // Fetch all research papers for dynamic sitemap
+  let researchPapers = [];
+  try {
+    const response = await fetch(`${baseUrl}/api/research-papers`, {
+      cache: 'no-store',
+      next: { revalidate: 0 }
+    });
+    if (response.ok) {
+      researchPapers = await response.json();
+    }
+  } catch (error) {
+    console.error('Error fetching research papers for sitemap:', error);
+  }
+
+  // Static pages
+  const staticPages = [
     {
       url: baseUrl,
       lastModified: new Date(),
@@ -87,4 +102,14 @@ export default function sitemap() {
       priority: 0.8,
     },
   ];
+
+  // Dynamic research paper pages
+  const paperPages = researchPapers.map((paper) => ({
+    url: `${baseUrl}/pages/ResearchPublications/${paper._id}`,
+    lastModified: paper.updatedAt ? new Date(paper.updatedAt) : new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }));
+
+  return [...staticPages, ...paperPages];
 }

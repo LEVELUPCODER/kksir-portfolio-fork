@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from 'next/link';
+import { trackPaperView } from "@/hooks/useAnalytics";
 
 const normalizeRemoteArticle = (article) => {
   const authorsList = article.authors
@@ -17,6 +19,7 @@ const normalizeRemoteArticle = (article) => {
     link: article.link,
     info: article.info,
     publishedAtValue,
+    _id: null,
   };
 };
 
@@ -34,6 +37,7 @@ const normalizeBackendPaper = (paper) => {
     pdfUrl: paper.pdfUrl,
     description: paper.description,
     publishedAtValue,
+    _id: paper._id,
   };
 };
 
@@ -125,6 +129,15 @@ const Books = ({ propData: publications, backendData = [] }) => {
             )}
 
             <div className="mt-3 flex flex-wrap gap-3 text-sm">
+              {article._id && (
+                <Link
+                  href={`/pages/ResearchPublications/${article._id}`}
+                  className="text-[#0891B2] font-semibold hover:underline inline-flex items-center gap-1"
+                  onClick={() => trackPaperView(article._id, article.title)}
+                >
+                  Read Full Details →
+                </Link>
+              )}
               {article.link && (
                 <a
                   href={article.link}
