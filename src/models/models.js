@@ -20,9 +20,7 @@ const ProfileSchema = new mongoose.Schema({
 
 export const Profile = (mongoose.models && mongoose.models.Profile) || mongoose.model('Profile', ProfileSchema);
 
-// Student Model
 export const STUDENT_TYPES = ['bachelor', 'masters', 'phd'];
-
 const StudentSchema = new mongoose.Schema({
     id: { type: String, required: true },
     research_topic: { type: String, required: true },
