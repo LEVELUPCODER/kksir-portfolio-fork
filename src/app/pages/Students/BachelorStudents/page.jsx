@@ -1,103 +1,23 @@
 "use client"
-import { useState, useEffect } from "react"
-import { motion } from "framer-motion"
-import { ChevronRight, ChevronLeft } from "lucide-react"
-import Link from "next/link"
-import { trackStudentView } from "@/hooks/useAnalytics"
-import { useUser } from "@/app/Provider"
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
 
+// Redirect to unified Students page with Bachelor tab
 const BachelorStudents = () => {
-  const { userData, isLoading } = useUser()
-  const [data, setData] = useState([])
-  const [currentPage, setCurrentPage] = useState(0)
-  const itemsPerPage = 6
-
+  const router = useRouter()
+  
   useEffect(() => {
-    if (userData?.students) {
-      // Filter bachelor students from the context
-      const bachelorStudents = userData.students
-        .filter(student => student.degree_type?.toLowerCase() === "bachelor")
-        .sort((a, b) => Number(b.completion_year || 0) - Number(a.completion_year || 0))
-      
-      setData(bachelorStudents)
-    }
-  }, [userData])
-
-  const theses =
-    data?.length > 0 ? data : [{ research_topic: "No Thesis Supervised", name_of_student: "N/A", completion_year: 0 }]
-
-  const offset = currentPage * itemsPerPage
-  const currentData = theses.slice(offset, offset + itemsPerPage)
-  const pageCount = Math.ceil(theses.length / itemsPerPage)
-
-  const handlePageChange = (selectedPage) => {
-    setCurrentPage(selectedPage)
-  }
+    router.replace('/pages/Students?tab=bachelor')
+  }, [router])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      {/* Main Content */}
-      <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 md:py-10 max-w-6xl">
-        {/* Breadcrumb */}
-        <nav className="flex items-center space-x-2 text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6">
-          <Link href="/" className="hover:text-[#0284C7] transition-colors">
-            Home
-          </Link>
-          <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
-          <Link href="/pages/Students" className="hover:text-[#0284C7] transition-colors">
-            Students
-          </Link>
-          <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
-          <span className="text-[#0284C7] font-medium">Bachelor Students</span>
-        </nav>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
+      <div className="w-16 h-16 border-4 border-[#0891B2] border-t-transparent rounded-full animate-spin"></div>
+    </div>
+  )
+}
 
-        {/* Page Title */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-6 sm:mb-8"
-        >
-          <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-black mb-2">Bachelor Students</h1>
-          <div className="h-[3px] w-16 sm:w-20 md:w-24 bg-[#0284C7] rounded-full mb-3 sm:mb-4"></div>
-          <p className="text-sm sm:text-base text-gray-600">BTech project supervision and guidance</p>
-        </motion.div>
-
-        {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="w-12 h-12 border-4 border-[#0891B2] border-t-transparent rounded-full animate-spin"></div>
-          </div>
-        ) : (
-          <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-            <div className="p-4 sm:p-6">
-              <h3 className="text-lg sm:text-xl font-semibold mb-4 sm:mb-6 text-[#064A6E]">Bachelors Theses Supervised</h3>
-
-              {/* Student Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6">
-                {currentData.map((student, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="bg-gradient-to-br from-white to-slate-50 rounded-lg shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 cursor-pointer"
-                    onClick={() => trackStudentView(student._id || `bachelor-${index}`, student.name_of_student, 'Bachelor')}
-                  >
-                    {/* Student Image */}
-                    <div className="w-full h-40 sm:h-48 overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
-                      {student.image_url ? (
-                        <img
-                          src={student.image_url}
-                          alt={student.name_of_student}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#0891B2] flex items-center justify-center">
-                          <span className="text-white text-2xl sm:text-3xl font-bold">
-                            {student.name_of_student?.charAt(0)?.toUpperCase() || '?'}
-                          </span>
-                        </div>
-                      )}
+export default BachelorStudents
                     </div>
 
                     {/* Student Info */}

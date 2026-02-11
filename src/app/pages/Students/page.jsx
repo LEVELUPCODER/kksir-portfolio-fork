@@ -1,14 +1,27 @@
 "use client"
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { ChevronRight, Users, GraduationCap } from "lucide-react"
+import { ChevronRight, ChevronLeft, Users, GraduationCap } from "lucide-react"
 import Link from "next/link"
 import { useUser } from "@/app/Provider"
+import { trackStudentView } from "@/hooks/useAnalytics"
+import { useSearchParams } from "next/navigation"
 
 const StudentsPage = () => {
   const { userData, isLoading } = useUser()
-  const [activeTab, setActiveTab] = useState("phd")
+  const searchParams = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState(tabParam || "phd")
   const [filteredStudents, setFilteredStudents] = useState([])
+  const [currentPage, setCurrentPage] = useState(0)
+  const itemsPerPage = 6
+
+  // Update active tab when URL params change
+  useEffect(() => {
+    if (tabParam && ['phd', 'masters', 'bachelor'].includes(tabParam)) {
+      setActiveTab(tabParam)
+    }
+  }, [tabParam])
 
   useEffect(() => {
     if (userData?.students) {
@@ -20,6 +33,7 @@ const StudentsPage = () => {
       }).sort((a, b) => Number(b.completion_year || 0) - Number(a.completion_year || 0))
       
       setFilteredStudents(filtered)
+      setCurrentPage(0) // Reset to first page when tab changes
     }
   }, [userData, activeTab])
 
@@ -95,63 +109,103 @@ const StudentsPage = () => {
                 <p>No {activeTab} students found</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6">
-                {filteredStudents.map((student, index) => (
-                  <motion.div
-                    key={student._id || index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="bg-gradient-to-br from-white to-slate-50 rounded-lg shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200"
-                  >
-                    <div className="p-4 sm:p-5">
-                      {/* Student Name */}
-                      <h4 className="text-base sm:text-lg font-bold text-[#064A6E] mb-2 line-clamp-2">
-                        {student.name_of_student || "N/A"}
-                      </h4>
-
-                      {/* Research Topic */}
-                      <p className="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-3">
-                        {student.research_topic || "No research topic provided"}
-                      </p>
-
-                      {/* Details */}
-                      <div className="space-y-2">
-                        {student.completion_year && (
-                          <div className="flex items-center gap-2 text-xs sm:text-sm">
-                            <span className="text-gray-500">Year:</span>
-                            <span className="font-semibold text-[#0284C7]">{student.completion_year}</span>
-                          </div>
-                        )}
-                        
-                        {student.current_status && (
-                          <div className="flex items-center gap-2 text-xs sm:text-sm">
-                            <span className="text-gray-500">Status:</span>
-                            <span className="font-medium text-gray-700">{student.current_status}</span>
-                          </div>
-                        )}
-
-                        {student.co_supervisor && (
-                          <div className="text-xs sm:text-sm">
-                            <span className="text-gray-500">Co-supervisor: </span>
-                            <span className="text-gray-700">{student.co_supervisor}</span>
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6">
+                  {filteredStudents.slice(currentPage * itemsPerPage, (currentPage + 1) * itemsPerPage).map((student, index) => (
+                    <motion.div
+                      key={student._id || index}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className="bg-gradient-to-br from-white to-slate-50 rounded-lg shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 cursor-pointer"
+                      onClick={() => trackStudentView(student._id || `${activeTab}-${index}`, student.name_of_student, student.degree_type)}
+                    >
+                      {/* Student Image */}
+                      <div className="w-full h-40 sm:h-48 overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
+                        {student.image_url ? (
+                          <img
+                            src={student.image_url}
+                            alt={student.name_of_student}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#0891B2] flex items-center justify-center">
+                            <span className="text-white text-2xl sm:text-3xl font-bold">
+                              {student.name_of_student?.charAt(0)?.toUpperCase() || '?'}
+                            </span>
                           </div>
                         )}
                       </div>
 
-                      {/* Footer */}
-                      <div className="mt-4 pt-3 border-t border-gray-200">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-500 uppercase tracking-wide font-medium">
-                            {student.degree_type}
+                      {/* Student Info */}
+                      <div className="p-4 sm:p-5">
+                        <div className="flex items-center justify-between mb-2 sm:mb-3 gap-2">
+                          <h4 className="text-base sm:text-lg font-bold text-gray-900 line-clamp-1">
+                            {student.name_of_student || "N/A"}
+                          </h4>
+                          <span className="px-2 sm:px-3 py-1 bg-[#0891B2] text-white text-xs font-semibold rounded-full whitespace-nowrap flex-shrink-0">
+                            {student.completion_year || "Ongoing"}
                           </span>
-                          <GraduationCap className="w-5 h-5 text-[#0284C7] opacity-50" />
+                        </div>
+
+                        <div className="space-y-2">
+                          <div>
+                            <p className="text-xs text-gray-500 font-medium uppercase tracking-wide mb-1">Research Topic</p>
+                            <p className="text-xs sm:text-sm text-gray-700 line-clamp-3">
+                              {student.research_topic || "No research topic provided"}
+                            </p>
+                          </div>
+
+                          {student.current_status && (
+                            <div className="pt-2 border-t border-gray-200">
+                              <p className="text-xs text-gray-500">Status: <span className="font-medium text-gray-700">{student.current_status}</span></p>
+                            </div>
+                          )}
+
+                          {student.co_supervisor && (
+                            <div className={student.current_status ? "" : "pt-2 border-t border-gray-200"}>
+                              <p className="text-xs text-gray-500">Co-supervisor: <span className="font-medium text-gray-700">{student.co_supervisor}</span></p>
+                            </div>
+                          )}
                         </div>
                       </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {/* Pagination */}
+                {Math.ceil(filteredStudents.length / itemsPerPage) > 1 && (
+                  <div className="flex justify-center items-center gap-2 flex-wrap mt-6">
+                    <button
+                      onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
+                      disabled={currentPage === 0}
+                      className="px-2 sm:px-3 py-1 text-sm border border-gray-300 rounded bg-white text-gray-700 hover:bg-gray-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center touch-manipulation"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+
+                    {Array.from({ length: Math.ceil(filteredStudents.length / itemsPerPage) }, (_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setCurrentPage(i)}
+                        className={`px-2 sm:px-3 py-1 text-sm border border-gray-300 rounded cursor-pointer transition-colors touch-manipulation ${
+                          currentPage === i ? "bg-[#0891B2] text-white" : "bg-white text-gray-700 hover:bg-gray-200"
+                        }`}
+                      >
+                        {i + 1}
+                      </button>
+                    ))}
+
+                    <button
+                      onClick={() => setCurrentPage(Math.min(Math.ceil(filteredStudents.length / itemsPerPage) - 1, currentPage + 1))}
+                      disabled={currentPage === Math.ceil(filteredStudents.length / itemsPerPage) - 1}
+                      className="px-2 sm:px-3 py-1 text-sm border border-gray-300 rounded bg-white text-gray-700 hover:bg-gray-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center touch-manipulation"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

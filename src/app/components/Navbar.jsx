@@ -43,11 +43,11 @@ export default function Navbar() {
     // },
     {
       name: "Students",
-      path: "/pages/Students/PhdStudents",
+      path: "/pages/Students",
       dropdownItems: [
-        { name: "PhD Students", path: "/pages/Students/PhdStudents" },
-        { name: "Masters Students", path: "/pages/Students/MastersStudents" },
-        { name: "Bachelor Students", path: "/pages/Students/BachelorStudents" },
+        { name: "PhD Students", path: "/pages/Students?tab=phd" },
+        { name: "Masters Students", path: "/pages/Students?tab=masters" },
+        { name: "Bachelor Students", path: "/pages/Students?tab=bachelor" },
       ],
     },
     {

@@ -12,9 +12,9 @@ const Footer = ({ user }) => {
   const navLinks = [
     { name: "Research", path: "/pages/ResearchArea" },
     { name: "Publications", path: "/pages/ResearchPublications" },
-    { name: "PhD Students", path: "/pages/Students/PhdStudents" },
-    { name: "Masters Students", path: "/pages/Students/MastersStudents" },
-    { name: "Bachelor Students", path: "/pages/Students/BachelorStudents" },
+    { name: "PhD Students", path: "/pages/Students?tab=phd" },
+    { name: "Masters Students", path: "/pages/Students?tab=masters" },
+    { name: "Bachelor Students", path: "/pages/Students?tab=bachelor" },
     { name: "Teachings", path: "/pages/Teachings" },
     { name: "Responsibilities", path: "/pages/Responsibilities" },
     { name: "Conferences", path: "/pages/Conferences" },
