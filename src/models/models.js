@@ -93,21 +93,44 @@ const TeachingExperienceSchema = new mongoose.Schema({
 
 export const TeachingExperience = (mongoose.models && mongoose.models.TeachingExperience) || mongoose.model('TeachingExperience', TeachingExperienceSchema);
 
+const PhotoEventSchema = new mongoose.Schema({
+  name: { type: String, required: true, maxlength: 200 },
+  description: { type: String, maxlength: 2000 },
+  startDate: { type: Date },
+  endDate: { type: Date },
+}, { timestamps: true });
+
+export const PhotoEvent =
+  (mongoose.models && mongoose.models.PhotoEvent) ||
+  mongoose.model('PhotoEvent', PhotoEventSchema);
 // Photo Gallery Model
 const PhotoSchema = new mongoose.Schema({
   caption: { type: String },
   date: { type: Date, default: Date.now },
-  imageUrl: { type: String, required: true }
+  imageUrl: { type: String, required: true },
+  event:    { type: mongoose.Schema.Types.ObjectId, ref: 'PhotoEvent', default: null },
 }, { timestamps: true });
 
 export const Photo = (mongoose.models && mongoose.models.Photo) || mongoose.model('Photo', PhotoSchema);
+
+const VideoEventSchema = new mongoose.Schema({
+  name: { type: String, required: true, maxlength: 200 },
+  description: { type: String, maxlength: 2000 },
+  startDate: { type: Date },
+  endDate: { type: Date },
+}, { timestamps: true });
+
+export const VideoEvent =
+  (mongoose.models && mongoose.models.VideoEvent) ||
+  mongoose.model('VideoEvent', VideoEventSchema);
 
 // Video Gallery Model
 const VideoSchema = new mongoose.Schema({
   title: { type: String, maxlength: 200 },
   date: { type: Date, default: Date.now },
   videoUrl: { type: String },
-  youtubeUrl: { type: String }
+  youtubeUrl: { type: String },
+  event:      { type: mongoose.Schema.Types.ObjectId, ref: 'VideoEvent', default: null },
 }, { timestamps: true });
 
 export const Video = (mongoose.models && mongoose.models.Video) || mongoose.model('Video', VideoSchema);

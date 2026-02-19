@@ -5,7 +5,9 @@ import { Video } from '@/models/models';
 export async function GET() {
   try {
     await connectDB();
-    const videos = await Video.find({}).sort({ date: -1, createdAt: -1 });
+    const videos = await Video.find({})
+      .populate('event', 'name description startDate endDate')
+      .sort({ date: -1, createdAt: -1 });
     return NextResponse.json(videos);
   } catch (error) {
     console.error('Error fetching videos:', error);
@@ -25,4 +27,3 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Failed to create video' }, { status: 500 });
   }
 }
-

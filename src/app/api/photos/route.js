@@ -5,7 +5,9 @@ import { Photo } from '@/models/models';
 export async function GET() {
   try {
     await connectDB();
-    const photos = await Photo.find({}).sort({ date: -1, createdAt: -1 });
+    const photos = await Photo.find({})
+                  .populate('event', 'name description startDate endDate')
+                  .sort({ date: -1, createdAt: -1 });
     return NextResponse.json(photos);
   } catch (error) {
     console.error('Error fetching photos:', error);
