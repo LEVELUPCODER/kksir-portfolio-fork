@@ -9,6 +9,9 @@ export default function LayoutContent({ children }) {
   const [fontFamily, setFontFamily] = useState('Merriweather');
 
   useEffect(() => {
+
+
+    
     if (userData?.user?.overallFont) {
       setFontFamily(userData.user.overallFont);
     }
