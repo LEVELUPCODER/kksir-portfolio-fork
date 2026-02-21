@@ -10,7 +10,7 @@ import { StudentSection } from './addSections/students/studentSection';
 import { PhotoSection } from './addSections/photos/photoSection';
 import { VideoSection } from './addSections/videos/videoSection';
 // import ProjectSection from '@/app/admin/components/addSections/Project/ProjectSection';
-import ResearchPaperSection from '@/app/admin/components/addSections/ResearchPapers/researchPaperSection';
+import ResearchPaperSection from '@/app/admin/components/addSections/researchPapers/researchPaperSection';
 import { ConferenceSection } from '@/app/admin/components/addSections/conferances/conferanceSection';
 // import { AchievementsSection } from './addSections/achievements/achievementSection';
 import { AwardSection } from '@/app/admin/components/addSections/awards/awardSection';

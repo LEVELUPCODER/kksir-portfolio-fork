@@ -7,7 +7,7 @@ import { useVideoEvents } from './useVideoEvents';
 import { AddVideo } from './addVideo';
 import { VideoList } from './videoList';
 import { VideoEditModal } from './videoEditModal';
-import { AddVideoEvent } from './AddVideoEvent';
+import { AddVideoEvent } from './addVideoEvent';
 import { Toaster } from 'react-hot-toast';
 
 export const VideoSection = () => {

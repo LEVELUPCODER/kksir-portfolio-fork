@@ -7,7 +7,7 @@ import { usePhotoEvents } from './usePhotoEvents';
 import { AddPhoto } from './addPhoto';
 import { PhotoList } from './photoList';
 import { PhotoEditModal } from './photoEditModal';
-import { AddPhotoEvent } from './AddPhotoEvent';
+import { AddPhotoEvent } from './addPhotoEvent';
 import { Toaster } from 'react-hot-toast';
 
 export const PhotoSection = () => {
