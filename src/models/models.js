@@ -58,6 +58,13 @@ const StudentSchema = new mongoose.Schema({
   co_supervisor: { type: String },
   image_url: { type: String },
 
+
+
+  order: {
+    type: Number,
+    default: 0 // New students appear at the top/bottom depending on sort
+  },
+
   // The Array of Publications
   publications: {
     type: [PublicationSchema],

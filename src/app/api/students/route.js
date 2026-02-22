@@ -19,7 +19,8 @@ export async function GET(request) {
       filter.student_type = normalizedType;
     }
 
-    const students = await Student.find(filter).sort({ completion_year: -1, createdAt: -1 });
+    const students = await Student.find(filter)
+      .sort({ order: 1, completion_year: -1, createdAt: -1 });
     return NextResponse.json(students);
   } catch (error) {
     console.error('Error fetching students:', error);

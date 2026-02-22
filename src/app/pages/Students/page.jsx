@@ -19,14 +19,16 @@ const StudentsPage = () => {
   const [currentPage, setCurrentPage] = useState(0)
   const itemsPerPage = 6
 
-  // Update active tab when URL params change
+
   useEffect(() => {
     if (tabParam && ['phd', 'masters', 'bachelor'].includes(tabParam)) {
       setActiveTab(tabParam)
     }
   }, [tabParam])
 
-  // Filter students based on tab and sort by year
+
+
+
   useEffect(() => {
     if (userData?.students) {
       const filtered = userData.students.filter(student => {
@@ -34,10 +36,21 @@ const StudentsPage = () => {
         if (activeTab === "masters") return student.degree_type?.toLowerCase() === "masters"
         if (activeTab === "phd") return student.degree_type?.toLowerCase() === "phd"
         return false
-      }).sort((a, b) => Number(b.completion_year || 0) - Number(a.completion_year || 0))
+      }).sort((a, b) => {
+
+        const orderA = a.order !== undefined && a.order !== null ? a.order : 999999;
+        const orderB = b.order !== undefined && b.order !== null ? b.order : 999999;
+
+        if (orderA !== orderB) {
+          return orderA - orderB;
+        }
+
+
+        return Number(b.completion_year || 0) - Number(a.completion_year || 0);
+      })
 
       setFilteredStudents(filtered)
-      setCurrentPage(0) // Reset to first page when tab changes
+      setCurrentPage(0)
     }
   }, [userData, activeTab])
 
