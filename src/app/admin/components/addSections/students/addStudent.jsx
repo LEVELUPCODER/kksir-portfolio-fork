@@ -412,7 +412,7 @@ export const AddStudent = ({ isOpen, onClose, editingStudent, onStudentSaved }) 
             </div>
 
             {/* Publications Section */}
-            <div className="divider text-sm font-semibold text-base-content/50">Publications</div>
+            {/* <div className="divider text-sm font-semibold text-base-content/50">Publications</div>
             <div className="space-y-3">
               {formData.publications.map((pub, index) => (
                 <div key={index} className="bg-base-200 rounded-lg p-3 relative group">
@@ -468,7 +468,7 @@ export const AddStudent = ({ isOpen, onClose, editingStudent, onStudentSaved }) 
               >
                 <Plus className="w-4 h-4 mr-2" /> Add Research Paper
               </button>
-            </div>
+            </div> */}
 
             {/* Actions */}
             <div className="card-actions justify-end mt-6 pt-4 border-t border-base-content/10">

@@ -202,7 +202,14 @@ const ResearchPaperSchema = new mongoose.Schema({
   publishedAt: { type: Date, required: true },
   pdfUrl: { type: String },
   externalLink: { type: String },
-  authors: [{ type: String }]
+  authors: [{ type: String }],
+  // --- NEW ADDITION ---
+  related_students: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Student'
+  }]
+
+
 }, { timestamps: true });
 
 export const ResearchPaper = (mongoose.models && mongoose.models.ResearchPaper) || mongoose.model('ResearchPaper', ResearchPaperSchema);

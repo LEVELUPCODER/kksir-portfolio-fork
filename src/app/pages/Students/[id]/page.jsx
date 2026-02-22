@@ -1,98 +1,61 @@
-'use client'
 
-import React, { useEffect, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { motion } from 'framer-motion'
-import {
-    ChevronRight,
-    ChevronLeft,
-    BookOpen,
-    Calendar,
-    User,
-    Award,
-    ExternalLink,
-    FileText,
-    University
-} from 'lucide-react'
+"use client"
+import { useState, useEffect } from "react"
+import { useParams, useRouter } from "next/navigation"
+import { motion } from "framer-motion"
+import { ChevronRight, ChevronLeft, BookOpen, Calendar, User, Award, ExternalLink, FileText, University } from 'lucide-react' // Added icons
+import Link from "next/link"
 
 const StudentDetailPage = () => {
     const params = useParams()
     const router = useRouter()
+
     const [student, setStudent] = useState(null)
+    const [linkedPapers, setLinkedPapers] = useState([]) // New State
+
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
 
     useEffect(() => {
-        const fetchStudent = async () => {
-            // Safety check: ensure ID exists before fetching
-            if (!params?.id) return;
-
+        const fetchStudentData = async () => {
             try {
-                setLoading(true);
-                // Debugging: Check console to see if ID is correct
-                console.log("Fetching student with ID:", params.id);
+                setLoading(true)
 
-                const response = await fetch(`/api/students/${params.id}`);
+                // 1. Fetch Student Info
+                const studentRes = await fetch(`/api/students/${params.id}`);
+                if (!studentRes.ok) throw new Error('Student not found');
+                const studentData = await studentRes.json();
+                setStudent(studentData);
 
-                if (!response.ok) {
-                    throw new Error(`Error: ${response.status} ${response.statusText}`);
+                // 2. Fetch Linked Research Papers
+                // This hits our updated API that filters by related_students
+                const papersRes = await fetch(`/api/research-papers?studentId=${params.id}`);
+                if (papersRes.ok) {
+                    const papersData = await papersRes.json();
+                    setLinkedPapers(papersData);
                 }
 
-                const data = await response.json();
-
-                // Check if data actually contains student info
-                if (!data) {
-                    throw new Error('Student data is empty');
-                }
-
-                setStudent(data);
             } catch (err) {
-                console.error('Failed to fetch student:', err);
-                setError(err.message);
+                console.error('Error:', err)
+                setError(err.message)
             } finally {
-                setLoading(false);
+                setLoading(false)
             }
         }
 
-        fetchStudent();
-    }, [params?.id])
+        if (params.id) {
+            fetchStudentData()
+        }
+    }, [params.id])
 
-    // 1. Loading State
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-                <div className="w-16 h-16 border-4 border-[#0891B2] border-t-transparent rounded-full animate-spin"></div>
-            </div>
-        )
-    }
+    if (loading) { /* ... keep loading spinner ... */ return <div>Loading...</div> }
+    if (error || !student) { /* ... keep error UI ... */ return <div>Error</div> }
 
-    // 2. Error / Not Found State
-    if (error || !student) {
-        return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4">
-                <div className="text-center">
-                    <h2 className="text-2xl font-bold text-gray-800 mb-2">Student Not Found</h2>
-                    <p className="text-gray-500 mb-6">
-                        {error ? 'There was an issue loading the profile.' : 'We could not find the student you are looking for.'}
-                    </p>
-                    <button
-                        onClick={() => router.back()}
-                        className="px-6 py-2 bg-[#0891B2] hover:bg-[#06b6d4] text-white rounded-lg transition-colors"
-                    >
-                        Go Back
-                    </button>
-                </div>
-            </div>
-        )
-    }
-
-    // 3. Main Content
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
             <main className="container mx-auto px-4 sm:px-6 py-8 max-w-5xl">
 
-                {/* Navigation / Breadcrumb */}
+                {/* ... (Keep Breadcrumbs, Header, Profile Image, Student Details) ... */}
                 <nav className="flex items-center justify-between mb-8">
                     <div className="flex items-center space-x-2 text-sm text-gray-600 overflow-hidden">
                         <Link href="/" className="hover:text-[#0284C7] transition-colors whitespace-nowrap">Home</Link>
@@ -109,7 +72,6 @@ const StudentDetailPage = () => {
                     </button>
                 </nav>
 
-                {/* Profile Header Card */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -177,12 +139,12 @@ const StudentDetailPage = () => {
                         </div>
                     </div>
                 </motion.div>
-
-                {/* Publications Section */}
+                {/* --- PUBLICATIONS SECTION --- */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
+                    className="mt-8"
                 >
                     <div className="flex items-center gap-3 mb-6">
                         <div className="p-2 bg-[#0284C7] rounded-lg text-white">
@@ -192,11 +154,13 @@ const StudentDetailPage = () => {
                     </div>
 
                     <div className="space-y-4">
-                        {/* Logic: If array exists AND has items, show them. Else, show message. */}
-                        {student.publications && student.publications.length > 0 ? (
-                            student.publications.map((pub, index) => (
+                        {/* Logic: Combine old embedded papers (if any) with new linked papers */}
+                        {/* Note: This assumes you might have old data. If fresh, just use linkedPapers */}
+
+                        {[...(student.publications || []), ...linkedPapers].length > 0 ? (
+                            [...(student.publications || []), ...linkedPapers].map((pub, index) => (
                                 <div
-                                    key={index}
+                                    key={pub._id || index}
                                     className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow group relative overflow-hidden"
                                 >
                                     <div className="absolute left-0 top-0 bottom-0 w-1 bg-gray-200 group-hover:bg-[#0891B2] transition-colors"></div>
@@ -206,28 +170,37 @@ const StudentDetailPage = () => {
                                             <h3 className="text-lg font-bold text-gray-800 mb-2 group-hover:text-[#0284C7] transition-colors">
                                                 {pub.title}
                                             </h3>
-                                            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
-                                                {pub.journal_or_conference && (
-                                                    <div className="flex items-center gap-1.5">
-                                                        <University className="w-4 h-4 text-[#0891B2]" />
-                                                        <span className="font-medium italic">{pub.journal_or_conference}</span>
-                                                    </div>
-                                                )}
-                                                {pub.year && (
-                                                    <div className="flex items-center gap-1.5">
-                                                        <Calendar className="w-4 h-4 text-[#0891B2]" />
-                                                        <span>{pub.year}</span>
-                                                    </div>
-                                                )}
+
+                                            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-2">
+                                                {/* Handle both Schema types (Embedded vs ResearchPaper Model) */}
+                                                <div className="flex items-center gap-1.5">
+                                                    <University className="w-4 h-4 text-[#0891B2]" />
+                                                    <span className="font-medium italic">
+                                                        {pub.journal_or_conference || pub.journalOrConference || "Publication"}
+                                                    </span>
+                                                </div>
+
+                                                <div className="flex items-center gap-1.5">
+                                                    <Calendar className="w-4 h-4 text-[#0891B2]" />
+                                                    <span>
+                                                        {pub.year || (pub.publishedAt ? new Date(pub.publishedAt).getFullYear() : "N/A")}
+                                                    </span>
+                                                </div>
                                             </div>
+
+                                            {/* Description (only in ResearchPaper model) */}
+                                            {pub.description && (
+                                                <p className="text-sm text-gray-500 line-clamp-2">{pub.description}</p>
+                                            )}
                                         </div>
 
-                                        {pub.paper_link && (
+                                        {/* Action Button */}
+                                        {(pub.paper_link || pub.externalLink || pub.pdfUrl) && (
                                             <a
-                                                href={pub.paper_link}
+                                                href={pub.paper_link || pub.externalLink || pub.pdfUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="flex items-center gap-2 px-4 py-2 bg-slate-50 text-[#0284C7] font-medium rounded-lg hover:bg-[#0284C7] hover:text-white transition-all duration-300 border border-slate-200 hover:border-[#0284C7] group-hover:shadow-sm whitespace-nowrap self-start"
+                                                className="flex items-center gap-2 px-4 py-2 bg-slate-50 text-[#0284C7] font-medium rounded-lg hover:bg-[#0284C7] hover:text-white transition-all duration-300 border border-slate-200 hover:border-[#0284C7] whitespace-nowrap self-start"
                                             >
                                                 <FileText className="w-4 h-4" />
                                                 Read Paper
@@ -238,7 +211,6 @@ const StudentDetailPage = () => {
                                 </div>
                             ))
                         ) : (
-                            /* REQUIRED MESSAGE WHEN NO PAPERS EXIST */
                             <div className="bg-white rounded-xl p-8 text-center border border-dashed border-gray-300">
                                 <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                                 <p className="text-lg text-gray-500 font-medium">
