@@ -1,14 +1,16 @@
+
 import { NextResponse } from 'next/server';
-import connectDB from '@/utils/db';
-import { AnalyticsEvent, EVENT_TYPES, DEVICE_TYPES } from '@/models/models';
+// We use a relative path here to guarantee it finds the file, regardless of alias config
+import connectDB from '../../../../utils/db';
+import { AnalyticsEvent } from '../../../../models/models';
 import crypto from 'crypto';
 
 function hashIP(ip) {
-  return crypto.createHash('sha256').update(ip).digest('hex');
+  return crypto.createHash('sha256').update(ip || 'unknown').digest('hex');
 }
 
 function detectDevice(userAgent) {
-  const ua = userAgent.toLowerCase();
+  const ua = userAgent ? userAgent.toLowerCase() : '';
   if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) {
     return 'tablet';
   }
@@ -19,6 +21,7 @@ function detectDevice(userAgent) {
 }
 
 function detectBrowser(userAgent) {
+  if (!userAgent) return 'Unknown';
   if (userAgent.includes('Chrome')) return 'Chrome';
   if (userAgent.includes('Safari')) return 'Safari';
   if (userAgent.includes('Firefox')) return 'Firefox';
@@ -28,6 +31,7 @@ function detectBrowser(userAgent) {
 }
 
 function detectOS(userAgent) {
+  if (!userAgent) return 'Unknown';
   if (userAgent.includes('Windows')) return 'Windows';
   if (userAgent.includes('Mac')) return 'macOS';
   if (userAgent.includes('Linux')) return 'Linux';
@@ -39,12 +43,14 @@ function detectOS(userAgent) {
 export async function POST(request) {
   try {
     await connectDB();
+
     const data = await request.json();
 
     if (!data.eventType) {
       return NextResponse.json({ error: 'Invalid event type' }, { status: 400 });
     }
 
+    // Basic validation
     if (!data.pagePath || !data.sessionId) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
@@ -52,6 +58,7 @@ export async function POST(request) {
     const userAgent = request.headers.get('user-agent') || '';
     const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
 
+    // Handle Page Exit logic
     if (data.eventType === 'page_exit' && data.pageViewId) {
       const existingEvent = await AnalyticsEvent.findOne({
         pageViewId: data.pageViewId,
@@ -66,6 +73,7 @@ export async function POST(request) {
       }
     }
 
+    // Handle Duplicate Page Views
     if (data.eventType === 'page_view' && data.pageViewId) {
       const existing = await AnalyticsEvent.findOne({
         pageViewId: data.pageViewId,
@@ -77,6 +85,7 @@ export async function POST(request) {
       }
     }
 
+    // Save New Event
     const event = new AnalyticsEvent({
       eventType: data.eventType,
       resourceId: data.resourceId,

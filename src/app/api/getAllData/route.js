@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import dbConnect from '@/utils/db';
+
+import connectDB from '../../../utils/db';
 import {
   Profile,
   BlogPost,
@@ -9,11 +10,11 @@ import {
   Video,
   PhotoEvent,
   VideoEvent,
-} from '@/models/models';
+} from '../../../models/models';
 
 export async function GET() {
   try {
-    await dbConnect();
+    await connectDB();
 
     let profile = await Profile.findOne({});
     if (!profile) {

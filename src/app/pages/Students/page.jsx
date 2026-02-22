@@ -1,3 +1,6 @@
+
+
+
 "use client"
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
@@ -23,6 +26,7 @@ const StudentsPage = () => {
     }
   }, [tabParam])
 
+  // Filter students based on tab and sort by year
   useEffect(() => {
     if (userData?.students) {
       const filtered = userData.students.filter(student => {
@@ -31,7 +35,7 @@ const StudentsPage = () => {
         if (activeTab === "phd") return student.degree_type?.toLowerCase() === "phd"
         return false
       }).sort((a, b) => Number(b.completion_year || 0) - Number(a.completion_year || 0))
-      
+
       setFilteredStudents(filtered)
       setCurrentPage(0) // Reset to first page when tab changes
     }
@@ -50,6 +54,9 @@ const StudentsPage = () => {
       </div>
     )
   }
+
+  // Calculate total pages
+  const totalPages = Math.ceil(filteredStudents.length / itemsPerPage);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
@@ -83,11 +90,10 @@ const StudentsPage = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition-all duration-300 ${
-                  activeTab === tab.id
-                    ? "bg-[#0284C7] text-white shadow-lg"
-                    : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
-                }`}
+                className={`flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition-all duration-300 ${activeTab === tab.id
+                  ? "bg-[#0284C7] text-white shadow-lg"
+                  : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
+                  }`}
               >
                 <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                 <span className="text-sm sm:text-base">{tab.label}</span>
@@ -111,100 +117,104 @@ const StudentsPage = () => {
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6">
-                  {filteredStudents.slice(currentPage * itemsPerPage, (currentPage + 1) * itemsPerPage).map((student, index) => (
-                    <motion.div
-                      key={student._id || index}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      className="bg-gradient-to-br from-white to-slate-50 rounded-lg shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 cursor-pointer"
-                      onClick={() => trackStudentView(student._id || `${activeTab}-${index}`, student.name_of_student, student.degree_type)}
-                    >
-                      {/* Student Image */}
-                      <div className="w-full h-40 sm:h-48 overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
-                        {student.image_url ? (
-                          <img
-                            src={student.image_url}
-                            alt={student.name_of_student}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#0891B2] flex items-center justify-center">
-                            <span className="text-white text-2xl sm:text-3xl font-bold">
-                              {student.name_of_student?.charAt(0)?.toUpperCase() || '?'}
-                            </span>
-                          </div>
-                        )}
-                      </div>
+                  {filteredStudents
+                    .slice(currentPage * itemsPerPage, (currentPage + 1) * itemsPerPage)
+                    .map((student, index) => (
 
-                      {/* Student Info */}
-                      <div className="p-4 sm:p-5">
-                        <div className="flex items-center justify-between mb-2 sm:mb-3 gap-2">
-                          <h4 className="text-base sm:text-lg font-bold text-gray-900 line-clamp-1">
-                            {student.name_of_student || "N/A"}
-                          </h4>
-                          <span className="px-2 sm:px-3 py-1 bg-[#0891B2] text-white text-xs font-semibold rounded-full whitespace-nowrap flex-shrink-0">
-                            {student.completion_year || "Ongoing"}
-                          </span>
-                        </div>
-
-                        <div className="space-y-2">
-                          <div>
-                            <p className="text-xs text-gray-500 font-medium uppercase tracking-wide mb-1">Research Topic</p>
-                            <p className="text-xs sm:text-sm text-gray-700 line-clamp-3">
-                              {student.research_topic || "No research topic provided"}
-                            </p>
+                      <Link
+                        href={`/pages/Students/${student._id}`}
+                        key={student._id || index}
+                        onClick={() => trackStudentView(student._id, student.name_of_student, student.degree_type)}
+                      >
+                        <motion.div
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: index * 0.1 }}
+                          className="h-full bg-gradient-to-br from-white to-slate-50 rounded-lg shadow-md hover:shadow-xl hover:scale-[1.02] transition-all duration-300 overflow-hidden border border-gray-200 cursor-pointer"
+                        >
+                          {/* Student Image */}
+                          <div className="w-full h-40 sm:h-48 overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
+                            {student.image_url ? (
+                              <img
+                                src={student.image_url}
+                                alt={student.name_of_student}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#0891B2] flex items-center justify-center">
+                                <span className="text-white text-2xl sm:text-3xl font-bold">
+                                  {student.name_of_student?.charAt(0)?.toUpperCase() || '?'}
+                                </span>
+                              </div>
+                            )}
                           </div>
 
-                          {student.current_status && (
-                            <div className="pt-2 border-t border-gray-200">
-                              <p className="text-xs text-gray-500">Status: <span className="font-medium text-gray-700">{student.current_status}</span></p>
+                          {/* Student Info */}
+                          <div className="p-4 sm:p-5">
+                            <div className="flex items-center justify-between mb-2 sm:mb-3 gap-2">
+                              <h4 className="text-base sm:text-lg font-bold text-gray-900 line-clamp-1">
+                                {student.name_of_student || "N/A"}
+                              </h4>
+                              <span className="px-2 sm:px-3 py-1 bg-[#0891B2] text-white text-xs font-semibold rounded-full whitespace-nowrap flex-shrink-0">
+                                {student.completion_year || "Ongoing"}
+                              </span>
                             </div>
-                          )}
 
-                          {student.co_supervisor && (
-                            <div className={student.current_status ? "" : "pt-2 border-t border-gray-200"}>
-                              <p className="text-xs text-gray-500">Co-supervisor: <span className="font-medium text-gray-700">{student.co_supervisor}</span></p>
+                            <div className="space-y-2">
+                              <div>
+                                <p className="text-xs text-gray-500 font-medium uppercase tracking-wide mb-1">Research Topic</p>
+                                <p className="text-xs sm:text-sm text-gray-700 line-clamp-2">
+                                  {student.research_topic || "No research topic provided"}
+                                </p>
+                              </div>
+
+                              {/* Link Indicator */}
+                              <div className="pt-2 mt-2 border-t border-gray-200 flex justify-between items-center">
+                                <span className="text-xs text-[#0284C7] font-semibold">View Profile & Publications</span>
+                                <ChevronRight className="w-4 h-4 text-[#0284C7]" />
+                              </div>
                             </div>
-                          )}
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
+                          </div>
+                        </motion.div>
+                      </Link>
+                    ))}
                 </div>
 
-                {/* Pagination */}
-                {Math.ceil(filteredStudents.length / itemsPerPage) > 1 && (
-                  <div className="flex justify-center items-center gap-2 flex-wrap mt-6">
+                {/* --- RESTORED PAGINATION SECTION --- */}
+                {totalPages > 1 && (
+                  <div className="flex justify-center items-center gap-2 flex-wrap mt-8">
                     <button
                       onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
                       disabled={currentPage === 0}
-                      className="px-2 sm:px-3 py-1 text-sm border border-gray-300 rounded bg-white text-gray-700 hover:bg-gray-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center touch-manipulation"
+                      className="px-2 sm:px-3 py-1 text-sm border border-gray-300 rounded bg-white text-gray-700 hover:bg-gray-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center touch-manipulation transition-colors"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
 
-                    {Array.from({ length: Math.ceil(filteredStudents.length / itemsPerPage) }, (_, i) => (
+                    {Array.from({ length: totalPages }, (_, i) => (
                       <button
                         key={i}
                         onClick={() => setCurrentPage(i)}
-                        className={`px-2 sm:px-3 py-1 text-sm border border-gray-300 rounded cursor-pointer transition-colors touch-manipulation ${
-                          currentPage === i ? "bg-[#0891B2] text-white" : "bg-white text-gray-700 hover:bg-gray-200"
-                        }`}
+                        className={`px-3 py-1 text-sm border border-gray-300 rounded cursor-pointer transition-colors touch-manipulation font-medium ${currentPage === i
+                          ? "bg-[#0891B2] text-white border-[#0891B2]"
+                          : "bg-white text-gray-700 hover:bg-gray-200"
+                          }`}
                       >
                         {i + 1}
                       </button>
                     ))}
 
                     <button
-                      onClick={() => setCurrentPage(Math.min(Math.ceil(filteredStudents.length / itemsPerPage) - 1, currentPage + 1))}
-                      disabled={currentPage === Math.ceil(filteredStudents.length / itemsPerPage) - 1}
-                      className="px-2 sm:px-3 py-1 text-sm border border-gray-300 rounded bg-white text-gray-700 hover:bg-gray-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center touch-manipulation"
+                      onClick={() => setCurrentPage(Math.min(totalPages - 1, currentPage + 1))}
+                      disabled={currentPage === totalPages - 1}
+                      className="px-2 sm:px-3 py-1 text-sm border border-gray-300 rounded bg-white text-gray-700 hover:bg-gray-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center touch-manipulation transition-colors"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
                 )}
+                {/* ----------------------------------- */}
+
               </>
             )}
           </div>
