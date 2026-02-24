@@ -48,7 +48,11 @@ const StudentDetailPage = () => {
         }
     }, [params.id])
 
-    if (loading) { /* ... keep loading spinner ... */ return <div>Loading...</div> }
+    if (loading) {
+        return <div className=" bg-white flex items-center justify-center py-20">
+            <div className="w-12 h-12 border-4 border-[#0891B2] border-t-transparent rounded-full animate-spin"></div>
+        </div>
+    }
     if (error || !student) { /* ... keep error UI ... */ return <div>Error</div> }
 
     return (
