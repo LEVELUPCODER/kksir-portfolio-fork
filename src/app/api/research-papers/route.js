@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server';
 import connectDB from '@/utils/db';
 import { ResearchPaper } from '@/models/models';
@@ -15,10 +16,7 @@ const sanitizeAuthors = (input) => {
     return input.map((author) => (typeof author === 'string' ? author.trim() : '')).filter(Boolean);
   }
   if (typeof input === 'string') {
-    return input
-      .split(/\n|,/)
-      .map((author) => author.trim())
-      .filter(Boolean);
+    return input.split(/\n|,/).map((author) => author.trim()).filter(Boolean);
   }
   return [];
 };
@@ -36,6 +34,8 @@ const normalizePayload = (data) => {
     pdfUrl: data.pdfUrl?.trim() || undefined,
     externalLink: data.externalLink?.trim() || undefined,
     authors,
+    // Add related students to payload
+    related_students: Array.isArray(data.related_students) ? data.related_students : []
   };
 };
 
@@ -44,13 +44,30 @@ export async function GET(request) {
     await connectDB();
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category');
+    const studentId = searchParams.get('studentId'); // New Param
 
     const filter = { userId: DEFAULT_USER_ID };
+
     if (category) {
       filter.category = category;
     }
 
-    const papers = await ResearchPaper.find(filter).sort({ publishedAt: -1, createdAt: -1 });
+    // --- NEW LOGIC: Filter by Student ---
+    if (studentId) {
+      filter.related_students = studentId;
+    }
+    // ------------------------------------
+
+    // const papers = await ResearchPaper.find(filter)
+    //   .populate('related_students', 'name_of_student') // Optional: fetch student names
+    //   .sort({ publishedAt: -1, createdAt: -1 });
+
+
+    const papers = await ResearchPaper.find(filter)
+      // Populating is ESSENTIAL for the frontend to show names
+      .populate('related_students', 'name_of_student')
+      .sort({ publishedAt: -1, createdAt: -1 });
+
     return NextResponse.json(papers);
   } catch (error) {
     console.error('Error fetching research papers:', error);
@@ -80,16 +97,8 @@ export async function POST(request) {
 
     const paper = new ResearchPaper({
       userId: DEFAULT_USER_ID,
-      title: payload.title,
-      description: payload.description,
-      category: payload.category,
-      journalOrConference: payload.journalOrConference,
-      volume: payload.volume,
-      pages: payload.pages,
+      ...payload, // This spreads title, authors, AND related_students
       publishedAt: publishedDate,
-      pdfUrl: payload.pdfUrl,
-      externalLink: payload.externalLink,
-      authors: payload.authors,
     });
 
     await paper.save();

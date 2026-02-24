@@ -1,4 +1,6 @@
+
 "use client"
+
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { motion } from "framer-motion"
@@ -16,6 +18,7 @@ const ResearchPaperDetail = () => {
     const fetchPaper = async () => {
       try {
         setIsLoading(true)
+        // Note: The API must populate 'related_students' for names to appear
         const response = await fetch(`/api/research-papers/${params.id}`)
         if (!response.ok) {
           throw new Error('Paper not found')
@@ -35,6 +38,29 @@ const ResearchPaperDetail = () => {
     }
   }, [params.id])
 
+  // --- Helper to merge and format authors ---
+  const getAuthorsList = (paperData) => {
+    if (!paperData) return 'No authors listed';
+
+    // 1. Get Manual Authors (Text strings)
+    const manualAuthors = Array.isArray(paperData.authors) ? paperData.authors : [];
+
+    // 2. Get Linked Student Authors (Objects)
+    // We filter to ensure we only get valid names
+    const studentAuthors = Array.isArray(paperData.related_students)
+      ? paperData.related_students
+        .map(s => (typeof s === 'object' && s?.name_of_student) ? s.name_of_student : null)
+        .filter(Boolean)
+      : [];
+
+    // 3. Combine them
+    const allAuthors = [...studentAuthors, ...manualAuthors];
+
+    if (allAuthors.length === 0) return 'No authors listed';
+    return allAuthors.join(', ');
+  };
+
+  // Loading State
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
@@ -43,6 +69,7 @@ const ResearchPaperDetail = () => {
     )
   }
 
+  // Error or Not Found State
   if (error || !paper) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
@@ -50,7 +77,7 @@ const ResearchPaperDetail = () => {
           <div className="text-center py-20">
             <FileText className="w-16 h-16 mx-auto mb-4 text-gray-400" />
             <h2 className="text-2xl font-bold text-gray-800 mb-2">Paper Not Found</h2>
-            <p className="text-gray-600 mb-6">The research paper you're looking for doesn't exist.</p>
+            <p className="text-gray-600 mb-6">The research paper you are looking for doesn't exist.</p>
             <Link href="/pages/ResearchPublications" className="text-[#0891B2] hover:underline">
               ← Back to Publications
             </Link>
@@ -60,10 +87,14 @@ const ResearchPaperDetail = () => {
     )
   }
 
+  // Check if we have any authors to display
+  const hasAuthors = (paper?.authors?.length > 0) || (paper?.related_students?.length > 0);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
       <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 md:py-10 max-w-5xl">
-        {/* Breadcrumb */}
+
+        {/* Breadcrumb Navigation */}
         <nav className="flex items-center space-x-2 text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6">
           <Link href="/" className="hover:text-[#0284C7] transition-colors">
             Home
@@ -73,7 +104,7 @@ const ResearchPaperDetail = () => {
             Research Publications
           </Link>
           <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
-          <span className="text-[#0284C7] font-medium truncate">{paper.category}</span>
+          <span className="text-[#0284C7] font-medium truncate max-w-[200px]">{paper.category}</span>
         </nav>
 
         {/* Back Button */}
@@ -85,14 +116,14 @@ const ResearchPaperDetail = () => {
           <span className="text-sm">Back to Publications</span>
         </button>
 
-        {/* Paper Content */}
+        {/* Main Content Card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden"
         >
-          {/* Category Badge */}
+          {/* Category Banner */}
           <div className="bg-gradient-to-r from-[#0891B2] to-[#0284C7] px-6 py-3">
             <span className="text-white text-sm font-semibold uppercase tracking-wide">
               {paper.category}
@@ -100,20 +131,23 @@ const ResearchPaperDetail = () => {
           </div>
 
           <div className="p-6 sm:p-8 md:p-10">
-            {/* Title */}
+            {/* Paper Title */}
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-6 leading-tight">
               {paper.title}
             </h1>
 
-            {/* Metadata */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 pb-8 border-b border-gray-200">
-              {/* Authors */}
-              {paper.authors && paper.authors.length > 0 && (
-                <div className="flex items-start gap-3">
+            {/* Metadata Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 pb-8 border-b border-gray-200">
+
+              {/* Authors List */}
+              {hasAuthors && (
+                <div className="flex items-start gap-3 md:col-span-2">
                   <Users className="w-5 h-5 text-[#0891B2] mt-1 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-gray-700 mb-1">Authors</p>
-                    <p className="text-sm text-gray-600">{paper.authors.join(', ')}</p>
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      {getAuthorsList(paper)}
+                    </p>
                   </div>
                 </div>
               )}
@@ -135,9 +169,9 @@ const ResearchPaperDetail = () => {
                 </div>
               )}
 
-              {/* Journal/Conference */}
+              {/* Journal/Conference Name */}
               {paper.journalOrConference && (
-                <div className="flex items-start gap-3 md:col-span-2">
+                <div className="flex items-start gap-3">
                   <FileText className="w-5 h-5 text-[#0891B2] mt-1 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-gray-700 mb-1">
@@ -153,7 +187,7 @@ const ResearchPaperDetail = () => {
                 <div className="flex items-start gap-3">
                   <FileText className="w-5 h-5 text-[#0891B2] mt-1 flex-shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold text-gray-700 mb-1">Publication Details</p>
+                    <p className="text-sm font-semibold text-gray-700 mb-1">Details</p>
                     <p className="text-sm text-gray-600">
                       {paper.volume && `Volume ${paper.volume}`}
                       {paper.volume && paper.pages && ' | '}
@@ -164,7 +198,7 @@ const ResearchPaperDetail = () => {
               )}
             </div>
 
-            {/* Description/Abstract */}
+            {/* Abstract / Description */}
             {paper.description && (
               <div className="mb-8">
                 <h2 className="text-xl font-bold text-gray-900 mb-4">Abstract</h2>
@@ -174,7 +208,7 @@ const ResearchPaperDetail = () => {
               </div>
             )}
 
-            {/* Action Buttons */}
+            {/* Action Buttons (Download / View) */}
             <div className="flex flex-wrap gap-4 pt-6 border-t border-gray-200">
               {paper.pdfUrl && (
                 <a
@@ -187,7 +221,7 @@ const ResearchPaperDetail = () => {
                   Download PDF
                 </a>
               )}
-              
+
               {paper.externalLink && (
                 <a
                   href={paper.externalLink}

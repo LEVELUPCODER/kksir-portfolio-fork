@@ -1,14 +1,20 @@
+
+
 import { notFound } from 'next/navigation'
 
 // This will be called at build time for static generation
-export async function generateMetadata({ params }) {
+export async function generateMetadata(props) {
   try {
+    // FIX: Await the params object (Next.js 15 requirement)
+    const params = await props.params;
+    const { id } = params;
+
     // Fetch paper data for metadata
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
-    const response = await fetch(`${baseUrl}/api/research-papers/${params.id}`, {
+    const response = await fetch(`${baseUrl}/api/research-papers/${id}`, {
       cache: 'no-store'
     })
-    
+
     if (!response.ok) {
       return {
         title: 'Research Paper Not Found',
@@ -20,13 +26,13 @@ export async function generateMetadata({ params }) {
 
     // Create metadata based on paper data
     const title = `${paper.title} - Research Publication`
-    const description = paper.description 
+    const description = paper.description
       ? paper.description.slice(0, 160) + '...'
       : `${paper.category} published in ${paper.journalOrConference || 'academic publication'}.`
-    
+
     const authors = paper.authors?.join(', ') || 'Professor'
-    const publishYear = paper.publishedAt 
-      ? new Date(paper.publishedAt).getFullYear() 
+    const publishYear = paper.publishedAt
+      ? new Date(paper.publishedAt).getFullYear()
       : new Date().getFullYear()
 
     const keywords = [
@@ -70,7 +76,7 @@ export async function generateMetadata({ params }) {
         },
       },
       alternates: {
-        canonical: `/pages/ResearchPublications/${params.id}`,
+        canonical: `/pages/ResearchPublications/${id}`,
       },
     }
   } catch (error) {
