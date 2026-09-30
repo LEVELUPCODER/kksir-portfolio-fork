@@ -10,6 +10,11 @@ import {
   Video,
   PhotoEvent,
   VideoEvent,
+  ResearchPaper,
+  FundedProject,
+  Conference,
+  Award,
+  OpinionPiece,
 } from '../../../models/models';
 
 export async function GET() {
@@ -37,6 +42,11 @@ export async function GET() {
       videos = [],
       photoEvents = [],
       videoEvents = [],
+      researchPapers = [],
+      projects = [],
+      conferences = [],
+      awards = [],
+      opinionPieces = [],
     ] = await Promise.all([
       BlogPost.find({}).sort({ createdAt: -1 }).catch(() => []),
       TeachingExperience.find({}).sort({ startDate: -1 }).catch(() => []),
@@ -51,10 +61,15 @@ export async function GET() {
         .catch(() => []),
       PhotoEvent.find({}).sort({ startDate: -1, createdAt: -1 }).catch(() => []),
       VideoEvent.find({}).sort({ startDate: -1, createdAt: -1 }).catch(() => []),
+      ResearchPaper.find({}).sort({ publishedAt: -1, createdAt: -1 }).catch(() => []),
+      FundedProject.find({}).sort({ createdAt: -1 }).catch(() => []),
+      Conference.find({}).sort({ date: -1, createdAt: -1 }).catch(() => []),
+      Award.find({}).sort({ date: -1, createdAt: -1 }).catch(() => []),
+      OpinionPiece.find({}).sort({ createdAt: -1 }).catch(() => []),
     ]);
 
-    const students = studentsRaw.map((student) => {
-      const studentObj = student.toObject();
+    const students = (studentsRaw || []).map((student) => {
+      const studentObj = typeof student?.toObject === 'function' ? student.toObject() : (student || {});
       studentObj.degree_type = studentObj.student_type;
       return studentObj;
     });
@@ -68,14 +83,44 @@ export async function GET() {
       videos,
       photoEvents,
       videoEvents,
+      researchPapers,
+      projects,
+      conferences,
+      awards,
+      opinionPieces,
     };
 
     return NextResponse.json({ success: true, data: portfolioData });
   } catch (error) {
     console.error('Portfolio fetch error:', error);
-    return NextResponse.json(
-      { success: false, message: 'Server error', error: error.message },
-      { status: 500 }
-    );
+    // Return a fallback profile so the frontend can still render gracefully
+    const fallbackProfile = {
+      name: 'Professor Name',
+      email: 'professor@university.edu',
+      bio: '',
+      location: '',
+      linkedIn: '',
+      profileImage: '',
+    };
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        user: fallbackProfile,
+        blogPosts: [],
+        teachingExperiences: [],
+        students: [],
+        photos: [],
+        videos: [],
+        photoEvents: [],
+        videoEvents: [],
+        researchPapers: [],
+        projects: [],
+        conferences: [],
+        awards: [],
+        opinionPieces: [],
+      },
+      warning: error.message,
+    });
   }
 }

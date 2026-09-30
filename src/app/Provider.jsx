@@ -19,7 +19,10 @@ const Provider = ({ children }) => {
     collaborations: [],
     students: [],
     photos: [],
-    videos: []
+    videos: [],
+    photoEvents: [],
+    videoEvents: [],
+    opinionPieces: []
   });
 
   const getUserData = async () => {
@@ -28,15 +31,39 @@ const Provider = ({ children }) => {
       const res = await fetch('/api/getAllData');
 
       if (!res.ok) {
-        throw new Error('Failed to fetch user data');
+        throw new Error(`Failed to fetch user data (HTTP ${res.status})`);
       }
 
-      const { success, data } = await res.json();
-      if (!success) throw new Error('Data fetch unsuccessful');
+      const resData = await res.json();
+      if (!resData.success) {
+        throw new Error(resData.message || 'Data fetch unsuccessful');
+      }
 
-      setUserData(data);
+      if (resData.data) {
+        setUserData(prev => ({
+          ...prev,
+          ...resData.data
+        }));
+      }
     } catch (error) {
       console.error('Failed to fetch user data:', error);
+      // Ensure fallback profile is present if database or network failed so UI does not hang indefinitely
+      setUserData(prev => {
+        if (!prev.user) {
+          return {
+            ...prev,
+            user: {
+              name: 'Professor Name',
+              email: 'professor@university.edu',
+              bio: '',
+              location: '',
+              linkedIn: '',
+              profileImage: '',
+            }
+          };
+        }
+        return prev;
+      });
     } finally {
       setIsLoading(false);
     }
@@ -47,10 +74,11 @@ const Provider = ({ children }) => {
   }, []);
 
   return (
-    <UserContext.Provider value={{ userData, setUserData, isLoading }}>
+    <UserContext.Provider value={{ userData, setUserData, isLoading, refetchUserData: getUserData }}>
       {children}
     </UserContext.Provider>
   );
 };
 
 export default Provider;
+
