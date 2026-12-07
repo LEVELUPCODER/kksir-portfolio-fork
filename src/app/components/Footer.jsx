@@ -1,13 +1,13 @@
 "use client"
-import { FaLinkedin, FaTwitter, FaGithub, FaEnvelope } from "react-icons/fa"
+import { FaLinkedin, FaEnvelope } from "react-icons/fa"
 import { Mail, MapPin, Phone } from "lucide-react"
 import Link from "next/link"
+import { formatPhone } from "@/utils/phone"
 
 const Footer = ({ user }) => {
   const email = user?.email || "contact@nitjsr.ac.in"
-  const linkedin = user?.linkedIn || "https://linkedin.com/in/professor"
-  const twitter = user?.twitter || "https://twitter.com/professor"
-  const github = user?.github || "https://github.com/professor"
+  const linkedin = user?.linkedIn
+  const phone = formatPhone(user?.phoneNumber)
 
   const navLinks = [
     { name: "Research", path: "/pages/ResearchArea" },
@@ -40,42 +40,32 @@ const Footer = ({ user }) => {
                 {email}
               </a>
             </div>
-            <div className="flex items-center space-x-3">
-              <Phone className="w-5 h-5 text-[#022B35]" />
-              <span>(+91) XXX-XXXX-XXXX</span>
-            </div>
+            {phone && (
+              <div className="flex items-center space-x-3">
+                <Phone className="w-5 h-5 text-[#022B35]" />
+                <span>{phone}</span>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="space-y-4">
           <h2 className="text-xl font-bold text-[#022B35] mb-4">Connect</h2>
           <div className="flex space-x-4">
-            <a
-              href={linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 bg-[#064A6E] rounded-full flex items-center justify-center hover:bg-[#022B35] transition-colors"
-            >
-              <FaLinkedin className="w-5 h-5" />
-            </a>
-            <a
-              href={twitter}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 bg-[#064A6E] rounded-full flex items-center justify-center hover:bg-[#022B35] transition-colors"
-            >
-              <FaTwitter className="w-5 h-5" />
-            </a>
-            <a
-              href={github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 bg-[#064A6E] rounded-full flex items-center justify-center hover:bg-[#022B35] transition-colors"
-            >
-              <FaGithub className="w-5 h-5" />
-            </a>
+            {linkedin && (
+              <a
+                href={linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn Profile"
+                className="w-10 h-10 bg-[#064A6E] rounded-full flex items-center justify-center hover:bg-[#022B35] transition-colors"
+              >
+                <FaLinkedin className="w-5 h-5" />
+              </a>
+            )}
             <a
               href={`mailto:${email}`}
+              aria-label="Send Email"
               className="w-10 h-10 bg-[#064A6E] rounded-full flex items-center justify-center hover:bg-[#022B35] transition-colors"
             >
               <FaEnvelope className="w-5 h-5" />
@@ -113,7 +103,7 @@ const Footer = ({ user }) => {
 
       <div className="mt-12 text-center border-t border-[#064A6E] pt-8">
         <p className="text-sm">
-          &copy; {new Date().getFullYear()} KK singh Portfolio. All Rights Reserved.
+          &copy; {new Date().getFullYear()} KK Singh Portfolio. All Rights Reserved.
         </p>
       </div>
     </footer>
