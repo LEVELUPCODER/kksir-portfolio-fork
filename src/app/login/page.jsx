@@ -11,6 +11,11 @@ const inputClass =
   "glass-input w-full rounded-xl border border-white/20 bg-white/10 py-3 pl-11 text-white placeholder-white/50 " +
   "outline-none transition duration-200 focus:border-white/50 focus:bg-white/15 focus:ring-2 focus:ring-cyan-300/40";
 
+// Cyan labels; the soft dark shadow keeps them readable when a bright glow
+// drifts behind the glass.
+const labelClass =
+  "mb-1.5 block text-sm font-semibold tracking-wide text-[#67E8F9] [text-shadow:0_1px_3px_rgba(0,0,0,0.45)]";
+
 export default function LoginPage() {
   const router = useRouter();
   const [username, setUsername] = useState("");
@@ -81,7 +86,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-white/80">
+              <label htmlFor="username" className={labelClass}>
                 Username
               </label>
               <div className="relative">
@@ -100,7 +105,7 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-white/80">
+              <label htmlFor="password" className={labelClass}>
                 Password
               </label>
               <div className="relative">
