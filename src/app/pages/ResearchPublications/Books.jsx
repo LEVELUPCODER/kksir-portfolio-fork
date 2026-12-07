@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from 'next/link';
 import { trackPaperView } from "@/hooks/useAnalytics";
+import { sanitizeExternalHtml } from "@/utils/sanitizeHtml";
 
 const normalizeRemoteArticle = (article) => {
   const authorsList = article.authors
@@ -169,7 +170,7 @@ const Books = ({ propData: publications, backendData = [] }) => {
             {article.info && (
               <div
                 className="mt-3 text-sm text-gray-800 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: article.info }}
+                dangerouslySetInnerHTML={{ __html: sanitizeExternalHtml(article.info) }}
               />
             )}
           </div>

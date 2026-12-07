@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { ChevronRight, Briefcase } from "lucide-react"
 import Link from "next/link"
+import { sanitizeExternalHtml } from "@/utils/sanitizeHtml"
 
 const textAnimation = {
   hidden: { opacity: 0, y: 20 },
@@ -75,7 +76,7 @@ const ResponsibilitiesPage = () => {
                       <div className="flex-1">
                         <div
                           className="max-w-none responsibility-content"
-                          dangerouslySetInnerHTML={{ __html: res.ds }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeExternalHtml(res.ds) }}
                         />
                       </div>
                     </div>
