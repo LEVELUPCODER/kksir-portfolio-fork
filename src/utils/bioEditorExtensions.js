@@ -1,26 +1,26 @@
-import { Mark, mergeAttributes } from '@tiptap/core';
+import { Extension, Mark, mergeAttributes } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Highlight from '@tiptap/extension-highlight';
-import { BIO_SIZES } from './richText';
+import { BIO_ALIGNMENTS, BIO_FONTS, BIO_SIZES } from './richText';
 
-// Text size as a mark: <span data-size="lg">...</span>
-export const FontSize = Mark.create({
-  name: 'fontSize',
+// A mark stored as <span data-{attribute}="key">, where key must be in options.
+const optionMark = ({ name, attribute, options, setCommand, unsetCommand }) => Mark.create({
+  name,
 
   addAttributes() {
     return {
-      size: {
+      value: {
         default: null,
-        parseHTML: element => element.getAttribute('data-size'),
-        renderHTML: attributes => (attributes.size ? { 'data-size': attributes.size } : {}),
+        parseHTML: element => element.getAttribute(attribute),
+        renderHTML: attributes => (attributes.value ? { [attribute]: attributes.value } : {}),
       },
     };
   },
 
   parseHTML() {
     return [{
-      tag: 'span[data-size]',
-      getAttrs: element => (BIO_SIZES[element.getAttribute('data-size')] ? null : false),
+      tag: `span[${attribute}]`,
+      getAttrs: element => (options[element.getAttribute(attribute)] ? null : false),
     }];
   },
 
@@ -30,14 +30,70 @@ export const FontSize = Mark.create({
 
   addCommands() {
     return {
-      setFontSize: size => ({ commands }) => commands.setMark(this.name, { size }),
-      unsetFontSize: () => ({ commands }) => commands.unsetMark(this.name),
+      [setCommand]: value => ({ commands }) => commands.setMark(name, { value }),
+      [unsetCommand]: () => ({ commands }) => commands.unsetMark(name),
     };
   },
 });
 
-// Only the formatting sanitizeBioHtml() keeps: paragraphs, line breaks, bold,
-// italic, underline, highlight and text size.
+// Text size: <span data-size="lg">...</span>
+export const FontSize = optionMark({
+  name: 'fontSize',
+  attribute: 'data-size',
+  options: BIO_SIZES,
+  setCommand: 'setFontSize',
+  unsetCommand: 'unsetFontSize',
+});
+
+// Font: <span data-font="lora">...</span>
+export const FontFamily = optionMark({
+  name: 'fontFamily',
+  attribute: 'data-font',
+  options: BIO_FONTS,
+  setCommand: 'setFontFamily',
+  unsetCommand: 'unsetFontFamily',
+});
+
+// Paragraph alignment: <p data-align="justify">. Left is the default and is
+// not stored. Ctrl+J justifies, as in WordPad.
+export const TextAlign = Extension.create({
+  name: 'textAlign',
+
+  addGlobalAttributes() {
+    return [{
+      types: ['paragraph'],
+      attributes: {
+        textAlign: {
+          default: null,
+          parseHTML: element => {
+            const value = element.getAttribute('data-align');
+            return BIO_ALIGNMENTS.includes(value) && value !== 'left' ? value : null;
+          },
+          renderHTML: attributes => (attributes.textAlign ? { 'data-align': attributes.textAlign } : {}),
+        },
+      },
+    }];
+  },
+
+  addCommands() {
+    return {
+      setTextAlign: align => ({ commands }) => (
+        !align || align === 'left'
+          ? commands.resetAttributes('paragraph', 'textAlign')
+          : commands.updateAttributes('paragraph', { textAlign: align })
+      ),
+    };
+  },
+
+  addKeyboardShortcuts() {
+    return {
+      'Mod-j': () => this.editor.commands.setTextAlign('justify'),
+    };
+  },
+});
+
+// Only the formatting sanitizeBioHtml() keeps: paragraphs (with alignment),
+// line breaks, bold, italic, underline, highlight, text size and font.
 export const bioEditorExtensions = [
   StarterKit.configure({
     blockquote: false,
@@ -54,4 +110,6 @@ export const bioEditorExtensions = [
   }),
   Highlight,
   FontSize,
+  FontFamily,
+  TextAlign,
 ];

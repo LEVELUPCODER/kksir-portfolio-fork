@@ -3,8 +3,9 @@ import React, { useEffect, useRef } from 'react';
 import { useEditor, useEditorState, EditorContent } from '@tiptap/react';
 import {
   Bold, Italic, Underline, Highlighter, RemoveFormatting, Undo2, Redo2,
+  AlignLeft, AlignCenter, AlignRight, AlignJustify,
 } from 'lucide-react';
-import { BIO_SIZES, bioToHtml } from '@/utils/richText';
+import { BIO_FONTS, BIO_SIZES, bioToHtml } from '@/utils/richText';
 import { bioEditorExtensions } from '@/utils/bioEditorExtensions';
 
 const ToolbarButton = ({ onClick, active, disabled, label, children }) => (
@@ -59,7 +60,9 @@ const BioEditor = ({ value, onChange }) => {
       italic: editor.isActive('italic'),
       underline: editor.isActive('underline'),
       highlight: editor.isActive('highlight'),
-      size: editor.getAttributes('fontSize').size || '',
+      size: editor.getAttributes('fontSize').value || '',
+      font: editor.getAttributes('fontFamily').value || '',
+      align: editor.getAttributes('paragraph').textAlign || 'left',
       canUndo: editor.can().undo(),
       canRedo: editor.can().redo(),
     },
@@ -72,6 +75,19 @@ const BioEditor = ({ value, onChange }) => {
     const chain = editor.chain().focus();
     (size ? chain.setFontSize(size) : chain.unsetFontSize()).run();
   };
+
+  const onFontChange = e => {
+    const font = e.target.value;
+    const chain = editor.chain().focus();
+    (font ? chain.setFontFamily(font) : chain.unsetFontFamily()).run();
+  };
+
+  const alignButtons = [
+    { align: 'left', label: 'Align left', Icon: AlignLeft },
+    { align: 'center', label: 'Center', Icon: AlignCenter },
+    { align: 'right', label: 'Align right', Icon: AlignRight },
+    { align: 'justify', label: 'Justify (Ctrl+J)', Icon: AlignJustify },
+  ];
 
   return (
     <div className="rounded-lg border border-base-content/20 bg-base-100 text-base-content/80">
@@ -102,6 +118,34 @@ const BioEditor = ({ value, onChange }) => {
           <option value="lg">{BIO_SIZES.lg}</option>
           <option value="xl">{BIO_SIZES.xl}</option>
         </select>
+
+        <select
+          className="select select-bordered select-xs"
+          value={state?.font || ''}
+          onChange={onFontChange}
+          disabled={!editor}
+          aria-label="Font"
+          title="Font"
+        >
+          <option value="">Default font</option>
+          {Object.entries(BIO_FONTS).map(([key, label]) => (
+            <option key={key} value={key} style={{ fontFamily: `"${label}"` }}>{label}</option>
+          ))}
+        </select>
+
+        <div className="mx-1 h-5 w-px bg-base-content/20" />
+
+        {alignButtons.map(({ align, label, Icon }) => (
+          <ToolbarButton
+            key={align}
+            label={label}
+            active={state?.align === align}
+            disabled={!editor}
+            onClick={run(c => c.setTextAlign(align))}
+          >
+            <Icon className="w-4 h-4" />
+          </ToolbarButton>
+        ))}
 
         <div className="mx-1 h-5 w-px bg-base-content/20" />
 
