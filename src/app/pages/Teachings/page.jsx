@@ -11,7 +11,8 @@ const Teachings = () => {
   useEffect(() => {
     const getData = async () => {
       try {
-        const response = await fetch("https://www.nitjsr.ac.in/backend/api/faculty_course?id=CS103")
+        const response = await fetch("/api/nitjsr/courses")
+        if (!response.ok) throw new Error("Failed to load courses")
         const result = await response.json()
         setData(result.result || [])
         setLoading(false)

@@ -1,30 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 
+// NIT JSR items arrive with their details already (see /api/nitjsr/publications).
 const BookChapters = ({ propData: publications }) => {
-  const [articles, setArticles] = useState([]);
-
-  useEffect(() => {
-    const fetchAllDetails = async () => {
-      const detailedArticles = await Promise.all(
-        publications.map(async (pub) => {
-          try {
-            const res = await fetch(
-              `https://www.nitjsr.ac.in/backend/api/publications/view?id=${pub.id}`
-            );
-            const data = await res.json();
-            return data.result;
-          } catch {
-            return pub;
-          }
-        })
-      );
-      setArticles(detailedArticles);
-    };
-
-    fetchAllDetails();
-  }, [publications]);
+  const articles = publications || [];
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4">

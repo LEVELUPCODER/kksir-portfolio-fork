@@ -30,9 +30,8 @@ const Contact = () => {
   useEffect(() => {
     const getData = async () => {
       try {
-        const personData = await fetch(
-          `https://nitjsr.ac.in/backend/api/people/faculty?id=CS103`
-        );
+        const personData = await fetch("/api/nitjsr/faculty");
+        if (!personData.ok) throw new Error("Failed to load contact details");
         const res = await personData.json();
         setPerson(res[0]);
         setPersonLoaded(true);
