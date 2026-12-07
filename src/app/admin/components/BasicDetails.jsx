@@ -4,6 +4,7 @@ import { Camera } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { uploadImage } from '@/utils/uploadImage';
 import { useUser } from '@/app/Provider';
+import BioEditor from './BioEditor';
 
 const BasicDetail = ({ userInfo }) => {
   const { userData, setUserData } = useUser();
@@ -236,12 +237,13 @@ const BasicDetail = ({ userInfo }) => {
             {/* Bio, Location, LinkedIn */}
             <div>
               <label className="label">Bio</label>
-              <textarea
-                placeholder="Tell us about yourself"
-                className="textarea textarea-bordered w-full text-sm h-24 bg-base-100 text-base-content/80"
+              <BioEditor
                 value={details.bio}
-                onChange={(e) => onInputChange(e, 'bio')}
+                onChange={(html) => onInputChange({ target: { value: html } }, 'bio')}
               />
+              <p className="mt-1 text-xs text-base-content/60">
+                Select text, then use the toolbar to make it bold, italic, underlined, highlighted or larger. Press Enter to start a new paragraph.
+              </p>
             </div>
 
             <div>

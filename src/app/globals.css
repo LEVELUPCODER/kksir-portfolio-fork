@@ -21,3 +21,40 @@ body {
     --foreground: 0 0% 98%;
   }
 }
+
+/* Formatted bio: home page and the admin bio editor */
+.bio-content p {
+  margin-bottom: 1rem;
+}
+.bio-content p:last-child {
+  margin-bottom: 0;
+}
+.bio-content strong,
+.bio-content b {
+  font-weight: 700;
+}
+.bio-content em,
+.bio-content i {
+  font-style: italic;
+}
+.bio-content u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.bio-content mark {
+  background-color: #fde68a;
+  color: #1f2937;
+  padding: 0 0.15em;
+  border-radius: 2px;
+}
+.bio-content [data-size="sm"] {
+  font-size: 0.875em;
+}
+.bio-content [data-size="lg"] {
+  font-size: 1.25em;
+  line-height: 1.4;
+}
+.bio-content [data-size="xl"] {
+  font-size: 1.5em;
+  line-height: 1.3;
+}

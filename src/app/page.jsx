@@ -6,6 +6,7 @@ import { Mail, Linkedin, ArrowRight } from "lucide-react"
 import Header from "./components/Header"
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
+import { bioToHtml, sanitizeBioHtml } from "@/utils/richText"
 
 export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0)
@@ -159,17 +160,10 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="prose prose-sm sm:prose-base max-w-none">
-            {(userData.user.bio || "")
-              .split(/\r?\n\s*\r?\n/)
-              .map(para => para.trim())
-              .filter(Boolean)
-              .map((para, index) => (
-                <p key={index} className="text-gray-800 text-sm sm:text-base leading-relaxed mb-4 whitespace-pre-line">
-                  {para}
-                </p>
-              ))}
-          </div>
+          <div
+            className="bio-content max-w-none text-gray-800 text-sm sm:text-base leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: sanitizeBioHtml(bioToHtml(userData.user.bio)) }}
+          />
         </section>
       </main>
 
