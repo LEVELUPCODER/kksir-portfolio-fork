@@ -1,28 +1,33 @@
 
 
-import { notFound } from 'next/navigation'
+import connectDB from '@/utils/db'
+import { ResearchPaper } from '@/models/models'
 
-// This will be called at build time for static generation
+const NOT_FOUND = {
+  title: 'Research Paper Not Found',
+  description: 'The requested research paper could not be found.'
+}
+
+// Page title, description and link previews for each research paper.
+// Reads the paper straight from the database: fetching this site's own API
+// needed NEXT_PUBLIC_BASE_URL, and without it every paper was titled
+// "Research Paper".
 export async function generateMetadata(props) {
   try {
     // FIX: Await the params object (Next.js 15 requirement)
     const params = await props.params;
     const { id } = params;
 
-    // Fetch paper data for metadata
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
-    const response = await fetch(`${baseUrl}/api/research-papers/${id}`, {
-      cache: 'no-store'
-    })
-
-    if (!response.ok) {
-      return {
-        title: 'Research Paper Not Found',
-        description: 'The requested research paper could not be found.'
-      }
+    if (!/^[a-f\d]{24}$/i.test(id)) {
+      return NOT_FOUND
     }
 
-    const paper = await response.json()
+    await connectDB()
+    const paper = await ResearchPaper.findById(id).lean()
+
+    if (!paper) {
+      return NOT_FOUND
+    }
 
     // Create metadata based on paper data
     const title = `${paper.title} - Research Publication`
@@ -56,7 +61,7 @@ export async function generateMetadata(props) {
         type: 'article',
         locale: 'en_US',
         siteName: 'Professor Portfolio',
-        publishedTime: paper.publishedAt,
+        publishedTime: paper.publishedAt ? new Date(paper.publishedAt).toISOString() : undefined,
         authors: paper.authors,
       },
       twitter: {
