@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Eye, EyeOff, User, Lock, ShieldCheck, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
+import "./login.css";
 
 const inputClass =
   "glass-input w-full rounded-xl border border-white/20 bg-white/10 py-3 pl-11 text-white placeholder-white/50 " +
@@ -52,10 +53,10 @@ export default function LoginPage() {
     >
       {/* Colour glows behind the glass */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#0891B2] opacity-50 blur-3xl" />
-        <div className="absolute -bottom-32 -right-20 h-[28rem] w-[28rem] rounded-full bg-[#663399] opacity-50 blur-3xl" />
-        <div className="absolute right-1/4 top-1/3 h-72 w-72 rounded-full bg-[#0284C7] opacity-30 blur-3xl" />
-        <div className="absolute bottom-1/4 left-1/4 h-56 w-56 rounded-full bg-fuchsia-500 opacity-20 blur-3xl" />
+        <div className="login-glow login-glow-1 absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#0891B2] opacity-50 blur-3xl" />
+        <div className="login-glow login-glow-2 absolute -bottom-32 -right-20 h-[28rem] w-[28rem] rounded-full bg-[#663399] opacity-50 blur-3xl" />
+        <div className="login-glow login-glow-3 absolute right-1/4 top-1/3 h-72 w-72 rounded-full bg-[#0284C7] opacity-30 blur-3xl" />
+        <div className="login-glow login-glow-4 absolute bottom-1/4 left-1/4 h-56 w-56 rounded-full bg-fuchsia-500 opacity-20 blur-3xl" />
       </div>
 
       <div className="relative w-full max-w-md">
@@ -154,18 +155,6 @@ export default function LoginPage() {
           </Link>
         </div>
       </div>
-
-      {/* Keep browser autofill from painting the glass inputs solid yellow/white */}
-      <style jsx global>{`
-        .glass-input:-webkit-autofill,
-        .glass-input:-webkit-autofill:hover,
-        .glass-input:-webkit-autofill:focus {
-          -webkit-text-fill-color: #fff;
-          caret-color: #fff;
-          box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.08) inset;
-          transition: background-color 9999s ease-in-out 0s;
-        }
-      `}</style>
     </div>
   );
 }
