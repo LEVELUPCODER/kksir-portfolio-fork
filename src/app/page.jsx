@@ -160,7 +160,15 @@ export default function Home() {
           </div>
 
           <div className="prose prose-sm sm:prose-base max-w-none">
-            <p className="text-gray-800 text-sm sm:text-base leading-relaxed mb-4">{userData.user.bio}</p>
+            {(userData.user.bio || "")
+              .split(/\r?\n\s*\r?\n/)
+              .map(para => para.trim())
+              .filter(Boolean)
+              .map((para, index) => (
+                <p key={index} className="text-gray-800 text-sm sm:text-base leading-relaxed mb-4 whitespace-pre-line">
+                  {para}
+                </p>
+              ))}
           </div>
         </section>
       </main>
