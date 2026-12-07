@@ -23,6 +23,7 @@ export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   // { title, detail } while an error is shown, otherwise null.
   const [error, setError] = useState(null);
   // Bumped on every failed attempt so the message shakes again each time.
@@ -43,6 +44,7 @@ export default function LoginPage() {
       const result = await signIn("credentials", {
         username,
         password,
+        remember: rememberMe ? "true" : "false",
         redirect: false
       });
       if (result?.error) {
@@ -152,6 +154,20 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+
+            <label htmlFor="remember-me" className="flex cursor-pointer select-none items-center gap-3">
+              <input
+                id="remember-me"
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 shrink-0 cursor-pointer rounded border-white/40 bg-white/10 accent-[#67E8F9] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
+              />
+              <span className="text-sm font-medium text-white/90">
+                Remember me
+                <span className="ml-1.5 font-normal text-white/60">· stay signed in for 30 days</span>
+              </span>
+            </label>
 
             <button
               type="submit"
