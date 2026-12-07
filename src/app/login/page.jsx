@@ -7,9 +7,11 @@ import { signIn } from "next-auth/react";
 import { Eye, EyeOff, User, Lock, ShieldCheck, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
 import "./login.css";
 
-const inputClass =
-  "glass-input w-full rounded-xl border border-white/20 bg-white/10 py-3 pl-11 text-white placeholder-white/50 " +
-  "outline-none transition duration-200 focus:border-white/50 focus:bg-white/15 focus:ring-2 focus:ring-cyan-300/40";
+const inputBase =
+  "glass-input w-full rounded-xl border bg-white/10 py-3 pl-11 text-white placeholder-white/50 " +
+  "outline-none transition duration-200 focus:bg-white/15 focus:ring-2";
+const inputNormal = "border-white/20 focus:border-white/50 focus:ring-cyan-300/40";
+const inputInvalid = "border-red-400 ring-2 ring-red-500/40 focus:border-red-300 focus:ring-red-400/50";
 
 // Cyan labels; the soft dark shadow keeps them readable when a bright glow
 // drifts behind the glass.
@@ -21,12 +23,21 @@ export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  // { title, detail } while an error is shown, otherwise null.
+  const [error, setError] = useState(null);
+  // Bumped on every failed attempt so the message shakes again each time.
+  const [failedAttempts, setFailedAttempts] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const showError = (title, detail) => {
+    setError({ title, detail });
+    setFailedAttempts((n) => n + 1);
+    setIsSubmitting(false);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setError(null);
     setIsSubmitting(true);
     try {
       const result = await signIn("credentials", {
@@ -35,21 +46,21 @@ export default function LoginPage() {
         redirect: false
       });
       if (result?.error) {
-        setError("Invalid username or password");
-        setIsSubmitting(false);
+        showError("Wrong username or password", "Please check your details and try again.");
       } else {
         router.push("/admin");
       }
     } catch {
-      setError("Could not sign in. Please try again.");
-      setIsSubmitting(false);
+      showError("Could not sign in", "Something went wrong. Please try again.");
     }
   };
 
   const onFieldChange = (setter) => (e) => {
     setter(e.target.value);
-    if (error) setError("");
+    if (error) setError(null);
   };
+
+  const inputClass = `${inputBase} ${error ? inputInvalid : inputNormal}`;
 
   return (
     <div
@@ -76,11 +87,16 @@ export default function LoginPage() {
 
           {error && (
             <div
+              key={failedAttempts}
+              id="login-error"
               role="alert"
-              className="mb-5 flex items-center gap-2 rounded-xl border border-red-300/30 bg-red-500/15 px-4 py-3 text-sm text-red-100"
+              className="login-error mb-6 flex items-start gap-3 rounded-2xl border border-red-300/60 bg-red-600 px-5 py-4 text-white shadow-lg shadow-red-950/50"
             >
-              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {error}
+              <AlertCircle className="mt-0.5 h-7 w-7 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="text-lg font-bold leading-snug">{error.title}</p>
+                <p className="mt-1 text-sm text-red-50">{error.detail}</p>
+              </div>
             </div>
           )}
 
@@ -99,6 +115,8 @@ export default function LoginPage() {
                   onChange={onFieldChange(setUsername)}
                   className={`${inputClass} pr-4`}
                   autoComplete="username"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "login-error" : undefined}
                   required
                 />
               </div>
@@ -118,6 +136,8 @@ export default function LoginPage() {
                   onChange={onFieldChange(setPassword)}
                   className={`${inputClass} pr-12`}
                   autoComplete="current-password"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "login-error" : undefined}
                   required
                 />
                 <button
