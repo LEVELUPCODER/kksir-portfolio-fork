@@ -25,7 +25,12 @@ const BasicDetail = ({ userInfo }) => {
 
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const timeoutRef = useRef(null);
+  // One autosave timer per field, so editing another field can't cancel a
+  // pending save.
+  const saveTimersRef = useRef({});
+  // Edits not saved yet (field -> latest value). A save response reloads the
+  // whole profile, so these fields keep what the admin typed instead.
+  const unsavedRef = useRef({});
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -33,19 +38,25 @@ const BasicDetail = ({ userInfo }) => {
       console.log('UserInfo updated:', userInfo);
       console.log('nameFont from userInfo:', userInfo.nameFont);
       console.log('overallFont from userInfo:', userInfo.overallFont);
-      setDetails({
-        name: userInfo.name || '',
-        email: userInfo.email || '',
-        bio: userInfo.bio || '',
-        location: userInfo.location || '',
-        linkedIn: userInfo.linkedIn || '',
-        phoneNumber: userInfo.phoneNumber || '',
-        designation1: userInfo.designation1 || '',
-        designation2: userInfo.designation2 || '',
-        designation3: userInfo.designation3 || '',
-        bannerImages: userInfo.bannerImages || [], // Initialize with current banner images
-        nameFont: userInfo.nameFont || 'Merriweather',
-        overallFont: userInfo.overallFont || 'Merriweather'
+      setDetails((prev) => {
+        const next = {
+          name: userInfo.name || '',
+          email: userInfo.email || '',
+          bio: userInfo.bio || '',
+          location: userInfo.location || '',
+          linkedIn: userInfo.linkedIn || '',
+          phoneNumber: userInfo.phoneNumber || '',
+          designation1: userInfo.designation1 || '',
+          designation2: userInfo.designation2 || '',
+          designation3: userInfo.designation3 || '',
+          bannerImages: userInfo.bannerImages || [], // Initialize with current banner images
+          nameFont: userInfo.nameFont || 'Merriweather',
+          overallFont: userInfo.overallFont || 'Merriweather'
+        };
+        for (const field of Object.keys(unsavedRef.current)) {
+          next[field] = prev[field];
+        }
+        return next;
       });
     }
   }, [userInfo]);
@@ -93,13 +104,20 @@ const BasicDetail = ({ userInfo }) => {
   const onInputChange = (event, fieldName) => {
     const { value } = event.target;
     setDetails((prev) => ({ ...prev, [fieldName]: value }));
-    
-    clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(async () => {
+    unsavedRef.current[fieldName] = value;
+
+    clearTimeout(saveTimersRef.current[fieldName]);
+    saveTimersRef.current[fieldName] = setTimeout(async () => {
+      delete saveTimersRef.current[fieldName];
       try {
         await updateUserField(fieldName, value);
+        // Still unsaved if the admin typed more while this save was running.
+        if (unsavedRef.current[fieldName] === value) {
+          delete unsavedRef.current[fieldName];
+        }
       } catch (error) {
-        // Error already handled in updateUserField
+        // Error already handled in updateUserField; the field stays unsaved
+        // so it keeps what the admin typed.
       }
     }, 2000);
   };
