@@ -62,7 +62,7 @@ const BookChapters = ({ propData: publications }) => {
             {article.info && (
               <div
                 className="mt-3 text-sm text-gray-800 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: article.info }}
+                dangerouslySetInnerHTML={{ __html: sanitizeExternalHtml(article.info) }}
               />
             )}
           </div>

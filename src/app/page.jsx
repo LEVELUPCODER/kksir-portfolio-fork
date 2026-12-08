@@ -160,9 +160,10 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="prose prose-sm sm:prose-base max-w-none">
-            <p className="text-gray-800 text-sm sm:text-base leading-relaxed mb-4">{userData.user.bio}</p>
-          </div>
+          <div
+            className="bio-content max-w-none text-gray-800 text-sm sm:text-base leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: sanitizeBioHtml(bioToHtml(userData.user.bio)) }}
+          />
         </section>
       </main>
 
