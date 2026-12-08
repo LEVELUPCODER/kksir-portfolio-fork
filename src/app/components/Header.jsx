@@ -41,16 +41,23 @@ export default function Header({ user }) {
         >
           {user.name}
         </h1>
+        {/* Lines left empty in the dashboard are not shown. */}
         <div className="space-y-1.5">
-          <p className="text-base sm:text-lg font-medium">
-            {withLabLink(user.designation1 || "Your Designation Here")}
-          </p>
-          <p className="text-sm sm:text-base text-white/90">
-            {withLabLink(user.designation2 || "Your Designation Here")}
-          </p>
-          <p className="text-sm text-white/80">
-            {withLabLink(user.designation3 || "Your Designation Here")}
-          </p>
+          {user.designation1 && (
+            <p className="text-base sm:text-lg font-medium">
+              {withLabLink(user.designation1)}
+            </p>
+          )}
+          {user.designation2 && (
+            <p className="text-sm sm:text-base text-white/90">
+              {withLabLink(user.designation2)}
+            </p>
+          )}
+          {user.designation3 && (
+            <p className="text-sm text-white/80">
+              {withLabLink(user.designation3)}
+            </p>
+          )}
         </div>
       </div>
     </header>

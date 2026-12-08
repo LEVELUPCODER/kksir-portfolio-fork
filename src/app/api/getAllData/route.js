@@ -16,6 +16,7 @@ import {
   Award,
   OpinionPiece,
 } from '../../../models/models';
+import { DEFAULT_PROFILE } from '../../../utils/defaultProfile';
 
 export async function GET() {
   try {
@@ -23,14 +24,7 @@ export async function GET() {
 
     let profile = await Profile.findOne({});
     if (!profile) {
-      profile = new Profile({
-        name: 'Professor Name',
-        email: 'professor@university.edu',
-        bio: '',
-        location: '',
-        linkedIn: '',
-        profileImage: '',
-      });
+      profile = new Profile({ ...DEFAULT_PROFILE });
       await profile.save();
     }
 
@@ -94,19 +88,10 @@ export async function GET() {
   } catch (error) {
     console.error('Portfolio fetch error:', error);
     // Return a fallback profile so the frontend can still render gracefully
-    const fallbackProfile = {
-      name: 'Professor Name',
-      email: 'professor@university.edu',
-      bio: '',
-      location: '',
-      linkedIn: '',
-      profileImage: '',
-    };
-
     return NextResponse.json({
       success: true,
       data: {
-        user: fallbackProfile,
+        user: { ...DEFAULT_PROFILE },
         blogPosts: [],
         teachingExperiences: [],
         students: [],

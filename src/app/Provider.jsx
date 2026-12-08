@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
+import { DEFAULT_PROFILE } from '@/utils/defaultProfile';
 
 const UserContext = createContext(null);
 export const useUser = () => useContext(UserContext);
@@ -50,17 +51,7 @@ const Provider = ({ children }) => {
       // Ensure fallback profile is present if database or network failed so UI does not hang indefinitely
       setUserData(prev => {
         if (!prev.user) {
-          return {
-            ...prev,
-            user: {
-              name: 'Professor Name',
-              email: 'professor@university.edu',
-              bio: '',
-              location: '',
-              linkedIn: '',
-              profileImage: '',
-            }
-          };
+          return { ...prev, user: { ...DEFAULT_PROFILE } };
         }
         return prev;
       });
