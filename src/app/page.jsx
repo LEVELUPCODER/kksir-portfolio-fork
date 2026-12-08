@@ -6,6 +6,7 @@ import { Mail, Linkedin, ArrowRight } from "lucide-react"
 import Header from "./components/Header"
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
+import { bioToHtml, sanitizeBioHtml } from "@/utils/richText"
 import { formatPhone } from "@/utils/phone"
 
 export default function Home() {

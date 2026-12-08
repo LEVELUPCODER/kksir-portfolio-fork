@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { sanitizeExternalHtml } from "@/utils/sanitizeHtml";
 
 // NIT JSR items arrive with their details already (see /api/nitjsr/publications).
 const BookChapters = ({ propData: publications }) => {
