@@ -1,18 +1,26 @@
-export default async function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+import connectDB from '@/utils/db';
+import { ResearchPaper } from '@/models/models';
+import { SITE_URL } from '@/utils/siteUrl';
 
-  // Fetch all research papers for dynamic sitemap
+const DEFAULT_USER_ID = process.env.DEFAULT_USER_ID || '67ed468b5b281d81f91a0a78';
+
+// Rebuild the sitemap at most once a day, so new papers show up without a redeploy.
+export const revalidate = 86400;
+
+export default async function sitemap() {
+  const baseUrl = SITE_URL;
+
+  // Research papers, read straight from the database (the same papers
+  // /api/research-papers lists). Fetching the site's own API needed
+  // NEXT_PUBLIC_BASE_URL and silently returned none without it.
   let researchPapers = [];
   try {
-    const response = await fetch(`${baseUrl}/api/research-papers`, {
-      cache: 'force-cache'
-    });
-    if (response.ok) {
-      researchPapers = await response.json();
+    if (await connectDB()) {
+      researchPapers = await ResearchPaper.find({ userId: DEFAULT_USER_ID }, { _id: 1, updatedAt: 1 }).lean();
     }
   } catch (error) {
     console.error('Error fetching research papers for sitemap:', error);
-    // Continue with empty array if fetch fails
+    // Continue with empty array if the database is unavailable
   }
 
   // Static pages
@@ -84,7 +92,7 @@ export default async function sitemap() {
       priority: 0.6,
     },
     {
-      url: `${baseUrl}/pages/Projects`,
+      url: `${baseUrl}/pages/FundedProjects`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.7,

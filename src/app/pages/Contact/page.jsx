@@ -30,9 +30,8 @@ const Contact = () => {
   useEffect(() => {
     const getData = async () => {
       try {
-        const personData = await fetch(
-          `https://nitjsr.ac.in/backend/api/people/faculty?id=CS103`
-        );
+        const personData = await fetch("/api/nitjsr/faculty");
+        if (!personData.ok) throw new Error("Failed to load contact details");
         const res = await personData.json();
         setPerson(res[0]);
         setPersonLoaded(true);
@@ -70,7 +69,10 @@ const Contact = () => {
         body: JSON.stringify(meetingForm),
       });
 
-      if (!response.ok) throw new Error("Failed to submit meeting request");
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.error || "Failed to submit meeting request. Please try again.");
+      }
 
       toast.success(
         "Meeting request submitted successfully! We will get back to you soon."
@@ -84,7 +86,7 @@ const Contact = () => {
       });
     } catch (error) {
       console.error("Error submitting meeting request:", error);
-      toast.error("Failed to submit meeting request. Please try again.");
+      toast.error(error.message || "Failed to submit meeting request. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

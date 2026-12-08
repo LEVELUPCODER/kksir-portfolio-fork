@@ -1,0 +1,57 @@
+/* Admin login page (src/app/login/page.jsx) */
+
+/* Background glows drift slowly; each on its own cycle so they never sync. */
+@keyframes login-glow-drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(18vw, 10vh) scale(1.15); }
+  66% { transform: translate(6vw, 22vh) scale(0.9); }
+}
+
+@keyframes login-glow-drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-16vw, -12vh) scale(0.9); }
+  66% { transform: translate(-6vw, -24vh) scale(1.12); }
+}
+
+.login-glow {
+  will-change: transform;
+  animation: login-glow-drift-a 26s ease-in-out infinite;
+}
+.login-glow-2 { animation-name: login-glow-drift-b; animation-duration: 30s; }
+.login-glow-3 { animation-name: login-glow-drift-b; animation-duration: 22s; animation-delay: -8s; }
+.login-glow-4 { animation-duration: 18s; animation-delay: -5s; }
+
+/* Wrong-credentials message: pops in and shakes on every failed attempt. */
+@keyframes login-error-in {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes login-error-shake {
+  0%, 100% { transform: translateX(0); }
+  15%, 55% { transform: translateX(-8px); }
+  35%, 75% { transform: translateX(8px); }
+  90% { transform: translateX(-3px); }
+}
+
+.login-error {
+  animation:
+    login-error-in 0.2s ease-out,
+    login-error-shake 0.45s ease-in-out 0.2s;
+}
+
+/* Still for visitors who ask their system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .login-glow,
+  .login-error { animation: none; }
+}
+
+/* Keep browser autofill from painting the glass inputs solid yellow/white. */
+.glass-input:-webkit-autofill,
+.glass-input:-webkit-autofill:hover,
+.glass-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.08) inset;
+  transition: background-color 9999s ease-in-out 0s;
+}

@@ -18,7 +18,8 @@ const ResponsibilitiesPage = () => {
     const getData = async () => {
       try {
         setIsLoading(true)
-        const resData = await fetch(`https://nitjsr.ac.in/backend/api/people/responsibility?id=CS103`)
+        const resData = await fetch("/api/nitjsr/responsibilities")
+        if (!resData.ok) throw new Error("Failed to load responsibilities")
         const result = await resData.json()
         setResponsibility(result || [])
         setIsLoading(false)

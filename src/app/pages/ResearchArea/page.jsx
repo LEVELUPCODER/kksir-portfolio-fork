@@ -18,11 +18,15 @@ const ResearchArea = () => {
   useEffect(() => {
     const getData = async () => {
       try {
-        const memberData = await fetch(`https://nitjsr.ac.in/backend/api/members?id=CS103`)
+        const [memberData, researchData] = await Promise.all([
+          fetch("/api/nitjsr/members"),
+          fetch("/api/nitjsr/research"),
+        ])
+        if (!memberData.ok || !researchData.ok) throw new Error("Failed to load research data")
+
         const memberRes = await memberData.json()
         setMember(memberRes.result || [])
 
-        const researchData = await fetch(`https://nitjsr.ac.in/backend/api/research?id=CS103`)
         const researchRes = await researchData.json()
         setResearch(researchRes.result || [])
         setLoading(false)
