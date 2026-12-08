@@ -30,7 +30,17 @@ const pubTypes = [
     value: "Book",
     backendCategory: "Books",
   },
+  {
+    name: "Book Chapters",
+    component: BookChapters,
+    key: "bc",
+    value: "Book Chapters",
+    backendCategory: null,
+  },
 ]
+
+// Compare titles ignoring case, spacing and punctuation.
+const titleKey = (title) => String(title || "").toLowerCase().replace(/[^a-z0-9]/g, "")
 
 const ResearchPublications = () => {
   const [activeSubTab, setActiveSubTab] = useState(0)
@@ -39,13 +49,19 @@ const ResearchPublications = () => {
   const [backendPublications, setBackendPublications] = useState([])
   const [publicationLoaded, setPublicationLoaded] = useState(false)
 
+  // Book Chapters only come from NIT JSR; hide the tab when there are none.
+  const visibleTypes = pubTypes.filter(
+    (type) => type.backendCategory || publications.some((pub) => pub?.type === type.value)
+  )
+  const activeType = visibleTypes[activeSubTab] || visibleTypes[0]
+
   const renderSubTabContent = (publications) => {
-    const propData = publications.filter((pub) => pub?.type === pubTypes[activeSubTab].value)
-    const backendCategory = pubTypes[activeSubTab].backendCategory
+    const propData = publications.filter((pub) => pub?.type === activeType.value)
+    const backendCategory = activeType.backendCategory
     const backendData = backendCategory
       ? backendPublications.filter((pub) => pub.category === backendCategory)
       : []
-    const ActiveComponent = pubTypes[activeSubTab].component
+    const ActiveComponent = activeType.component
     return <ActiveComponent propData={propData} backendData={backendData} />
   }
 
@@ -54,10 +70,10 @@ const ResearchPublications = () => {
       setPublicationLoaded(false)
       try {
         const [legacyRes, backendRes] = await Promise.all([
-          fetch(`https://www.nitjsr.ac.in/backend/api/publications?id=CS103`).then(async (res) => {
+          fetch('/api/nitjsr/publications').then(async (res) => {
             if (!res.ok) throw new Error('Legacy fetch failed')
             const payload = await res.json()
-            const list = payload.result || []
+            const list = Array.isArray(payload.result) ? payload.result : []
             list.sort((a, b) => (b.pub_date || 0) - (a.pub_date || 0))
             return list
           }).catch((err) => {
@@ -76,7 +92,16 @@ const ResearchPublications = () => {
             })
         ])
 
-        setPublications(legacyRes)
+        // Most NIT JSR publications have also been uploaded here; show the
+        // uploaded copy (it has its own details page) and drop the duplicate.
+        // NIT JSR also lists some items twice; keep the first.
+        const seen = new Set(backendRes.map((paper) => titleKey(paper.title)))
+        setPublications(legacyRes.filter((pub) => {
+          const key = titleKey(pub.title)
+          if (seen.has(key)) return false
+          seen.add(key)
+          return true
+        }))
         setBackendPublications(backendRes)
       } catch (error) {
         console.error("Error fetching publications:", error)
@@ -124,7 +149,7 @@ const ResearchPublications = () => {
           {/* Tabs */}
           <div className="overflow-x-auto mb-6 sm:mb-8">
             <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg min-w-max">
-              {pubTypes.map((subTab, index) => (
+              {visibleTypes.map((subTab, index) => (
                 <button
                   key={index}
                   className={`px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium rounded-md transition-all duration-300 whitespace-nowrap touch-manipulation ${
@@ -144,7 +169,7 @@ const ResearchPublications = () => {
           <div className="w-full">
             {publicationLoaded ? (
               <>
-                {publications.length === 0 ? (
+                {publications.length === 0 && backendPublications.length === 0 ? (
                   <div className="text-center py-8 sm:py-12">
                     <div className="text-gray-400 text-4xl sm:text-5xl md:text-6xl mb-3 sm:mb-4">📚</div>
                     <h3 className="text-lg sm:text-xl font-semibold text-gray-600 mb-2 px-4">No Publications Found</h3>

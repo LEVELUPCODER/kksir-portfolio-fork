@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { trackPaperView } from "@/hooks/useAnalytics";
 
@@ -44,31 +44,11 @@ const normalizeBackendPaper = (paper) => {
 };
 
 const InternationalJournal = ({ propData: publications, backendData = [] }) => {
-  const [remoteArticles, setRemoteArticles] = useState([]);
-
-  useEffect(() => {
-    const fetchAllDetails = async () => {
-      const detailedArticles = await Promise.all(
-        publications.map(async (pub) => {
-          try {
-            const res = await fetch(`https://www.nitjsr.ac.in/backend/api/publications/view?id=${pub.id}`);
-            if (!res.ok) throw new Error('Failed');
-            const data = await res.json();
-            return normalizeRemoteArticle(data.result);
-          } catch {
-            return normalizeRemoteArticle(pub);
-          }
-        })
-      );
-      setRemoteArticles(detailedArticles);
-    };
-
-    if (publications?.length) {
-      fetchAllDetails();
-    } else {
-      setRemoteArticles([]);
-    }
-  }, [publications]);
+  // NIT JSR items arrive with their details already (see /api/nitjsr/publications).
+  const remoteArticles = useMemo(
+    () => (publications || []).map(normalizeRemoteArticle),
+    [publications]
+  );
 
   const combinedArticles = useMemo(() => {
     const backendArticles = backendData.map(normalizeBackendPaper);
